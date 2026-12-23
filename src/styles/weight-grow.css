@@ -1,0 +1,55 @@
+/* Text that gets bolder on hover and focus, its own or that of its `group`, in a box that is always as
+   wide as the bold text:
+
+   <a class="weight-grow-[600] transition-all" data-text="About"><span>About</span></a>
+
+   An `::after` icon stays next to the text and moves with it. `--weight-grow-icon` is its width. */
+@utility weight-grow-* {
+    display: inline-grid;
+    min-width: max-content; /* a flex row would take the room away */
+    /* the room that is left, the text, its icon, the room that is left */
+    grid-template-columns:
+        var(--weight-grow-before, 0px) max-content max-content
+        var(--weight-grow-after, 1fr);
+    align-items: baseline;
+
+    & > * {
+        grid-area: 1 / 2;
+    }
+    &::after {
+        grid-area: 1 / 3;
+    }
+    /* the hidden bold copy that keeps the room */
+    &::before {
+        grid-area: 2 / 1 / auto / -1;
+        padding-inline-end: var(--weight-grow-icon, 0px);
+        line-height: 0; /* no height, and nothing sticks out of the page */
+        white-space: nowrap;
+        visibility: hidden;
+        content: attr(data-text);
+        font-weight: --value([integer]);
+    }
+
+    @media (hover: hover) {
+        &:is(:hover, .group:hover *) {
+            font-weight: --value([integer]);
+        }
+    }
+    &:is(:focus-visible, .group:focus-visible *) {
+        font-weight: --value([integer]);
+    }
+}
+
+/* Where it grows from. The start is the default. */
+@utility weight-grow-start {
+    --weight-grow-before: 0px;
+    --weight-grow-after: 1fr;
+}
+@utility weight-grow-center {
+    --weight-grow-before: 1fr;
+    --weight-grow-after: 1fr;
+}
+@utility weight-grow-end {
+    --weight-grow-before: 1fr;
+    --weight-grow-after: 0px;
+}

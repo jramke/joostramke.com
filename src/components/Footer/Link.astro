@@ -1,14 +1,18 @@
 ---
 import type { Page } from '@/lib/site';
 
-type Props = Page;
+type Props = Page & { class?: string };
 
-const { href, title, target } = Astro.props;
+const { href, title, target, class: className } = Astro.props;
 ---
 
 <a
     {href}
     {target}
-    class="text-background/65 transition-all hover:font-[500] hover:text-background focus-visible:font-[500] focus-visible:text-background"
-    ><span class="reserve-weight-[500]" data-text={title}>{title}</span></a
+    data-text={title}
+    class:list={[
+        'weight-grow-[500] text-background/65 transition-all hover:text-background focus-visible:text-background',
+        className,
+    ]}
+    ><span>{title}</span></a
 >

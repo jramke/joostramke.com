@@ -2,6 +2,7 @@
 @import '@blossom-carousel/core/style.css';
 @import 'tailwindcss';
 @import './page-ends.css';
+@import './weight-grow.css';
 @plugin 'tailwindcss-spring';
 
 @font-face {
@@ -80,18 +81,6 @@
     --animate-fade-in-bottom: fade-in-bottom 0.6s var(--delay, 0s) cubic-bezier(0.4, 0, 0, 1)
         forwards;
     --animate-fade-in-left: fade-in-left 0.6s var(--delay, 0s) cubic-bezier(0.4, 0, 0, 1) forwards;
-}
-
-/* Keeps room for the weight the text gets on hover: a hidden copy of it, `data-text`, is as wide. */
-@utility reserve-weight-* {
-    display: inline-grid;
-
-    &::after {
-        line-height: 0; /* no height, and nothing sticks out of the page */
-        visibility: hidden;
-        content: attr(data-text);
-        font-weight: --value([integer]);
-    }
 }
 
 @layer base {
@@ -258,6 +247,9 @@
         }
     }
 
+    a[target='_blank']:not([data-no-external-icon]) {
+        --weight-grow-icon: 16px; /* the icon below with its margins */
+    }
     a[target='_blank']:not([data-no-external-icon])::after {
         @apply mr-[2px] ml-1 inline-block size-[10px] bg-current;
         content: '';

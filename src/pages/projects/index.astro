@@ -14,18 +14,16 @@ const projects = await getProjects();
             <p>
                 A brief overview over my personal work and ideas i transformed into nice digital
                 experiences during the last years. You can also check out my
-                <a href={pages.cv.href} target={pages.cv.target}>{pages.cv.title}</a> for more information
-                about my professional work.
+                <a href={pages.cv.href} target={pages.cv.target}>{pages.cv.title}</a> for more
+                information about my professional work.
             </p>
             <div class="not-prose mt-section-inner">
                 <ul>
-                    {
-                        projects.map(project => (
-                            <li>
-                                <ProjectLink {project} />
-                            </li>
-                        ))
-                    }
+                    {projects.map(project => (
+                        <li>
+                            <ProjectLink {project} />
+                        </li>
+                    ))}
                 </ul>
             </div>
         </div>

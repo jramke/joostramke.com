@@ -31,8 +31,7 @@ const dialog = Dialog.ssr(
 <div
     {...dialog.backdrop()}
     class="fixed inset-0 z-50 bg-black/50 backdrop-blur-xs transition-[opacity,display] duration-300 ease-linear transition-discrete data-[state=closed]:opacity-0 data-[state=closed]:duration-500 starting:data-[state=open]:opacity-0"
->
-</div>
+></div>
 
 {/* The curved edge of the panel, the one it closes with is morphed by offcanvas.ts */}
 <svg height="0" width="0" class="absolute">
@@ -52,12 +51,10 @@ const dialog = Dialog.ssr(
 >
     <div
         class="absolute top-0 left-[calc(-1*var(--open-width)-var(--close-width)+1px)] h-full w-(--open-width) bg-background [clip-path:url(#offcanvas-mask-open)]"
-    >
-    </div>
+    ></div>
     <div
         class="absolute top-0 left-[calc(-1*var(--close-width)+1px)] h-full w-(--close-width) bg-background [clip-path:url(#offcanvas-mask-close)]"
-    >
-    </div>
+    ></div>
     {/* `after` covers the gap on the right while the panel overshoots */}
     <div
         class="relative size-full after:absolute after:top-0 after:left-[calc(100%-1px)] after:h-full after:w-[100px] after:bg-background"
@@ -68,53 +65,53 @@ const dialog = Dialog.ssr(
             <div>
                 <span
                     class="inline-block animate-fade-in-left pb-3 text-muted"
-                    style="--amount: 1rem">Navigation</span
+                    style="--amount: 1rem"
+                    >Navigation</span
                 >
                 <ul class="space-y-3">
-                    {
-                        offcanvasPages.map(({ href, title, target }, index) => (
-                            <li>
-                                <a
-                                    {href}
-                                    {target}
-                                    data-shortcut={index + 1}
-                                    data-no-external-icon
-                                    class="group flex animate-fade-in-left items-center justify-between gap-3 hover:[&_kbd]:bg-white"
-                                    style={`--delay: ${index * 0.02}s; --amount: 3rem`}
+                    {offcanvasPages.map(({ href, title, target }, index) => (
+                        <li>
+                            <a
+                                {href}
+                                {target}
+                                data-shortcut={index + 1}
+                                data-no-external-icon
+                                class="group flex animate-fade-in-left items-center justify-between gap-3 hover:[&_kbd]:bg-white"
+                                style={`--delay: ${index * 0.02}s; --amount: 3rem`}
+                            >
+                                <span
+                                    class="font-medium transition-all group-hover:font-[600] group-focus-visible:font-[600]"
                                 >
-                                    <span class="font-medium transition-all group-hover:font-[600] group-focus-visible:font-[600]">
-                                        {title}
-                                    </span>
-                                    <span
-                                        aria-hidden="true"
-                                        class="h-px w-full bg-border transition-colors group-hover:bg-foreground/50 group-focus-visible:bg-foreground/50"
-                                    />
-                                    <Keyboard keys={[String(index + 1)]} />
-                                </a>
-                            </li>
-                        ))
-                    }
+                                    {title}
+                                </span>
+                                <span
+                                    aria-hidden="true"
+                                    class="h-px w-full bg-border transition-colors group-hover:bg-foreground/50 group-focus-visible:bg-foreground/50"
+                                />
+                                <Keyboard keys={[String(index + 1)]} />
+                            </a>
+                        </li>
+                    ))}
                 </ul>
             </div>
             <div>
                 <span
                     class="inline-block animate-fade-in-bottom pb-2 text-muted"
-                    style="--amount: 1rem">Socials</span
+                    style="--amount: 1rem"
+                    >Socials</span
                 >
                 <ul class="flex gap-4 max-sm:flex-col max-sm:gap-2">
-                    {
-                        socialPages.map(({ href, title, target }, index) => (
-                            <li>
-                                <a
-                                    {href}
-                                    {target}
-                                    class="inline-block animate-fade-in-bottom font-medium transition-all hover:font-[650] focus-visible:font-[650]"
-                                    style={`--delay: ${index * 0.05}s; --amount: 1rem`}
-                                    set:text={title}
-                                />
-                            </li>
-                        ))
-                    }
+                    {socialPages.map(({ href, title, target }, index) => (
+                        <li>
+                            <a
+                                {href}
+                                {target}
+                                class="inline-block animate-fade-in-bottom font-medium transition-all hover:font-[650] focus-visible:font-[650]"
+                                style={`--delay: ${index * 0.05}s; --amount: 1rem`}
+                                set:text={title}
+                            />
+                        </li>
+                    ))}
                 </ul>
             </div>
         </nav>

@@ -14,8 +14,7 @@ import Offcanvas from '@/components/Offcanvas/Offcanvas.astro';
             >
                 <div
                     class="absolute inset-0 size-full rounded-md group-focus-visible:ring-2 group-focus-visible:ring-foreground group-focus-visible:ring-offset-1"
-                >
-                </div>
+                ></div>
                 <span class="sr-only">Joost Ramke - Design Engineer</span>
                 <div
                     aria-hidden="true"
@@ -41,28 +40,26 @@ import Offcanvas from '@/components/Offcanvas/Offcanvas.astro';
             </a>
 
             <ul class="flex gap-4 max-nav:hidden">
-                {
-                    mainPages.map(({ href, title, target }) => (
-                        <li>
-                            <a
-                                {href}
-                                {target}
-                                aria-current={Astro.routePattern === href ? 'page' : undefined}
-                                data-nav-link
-                                data-no-external-icon
-                                class:list={[
-                                    'pointer-events-auto relative rounded-lg px-2 py-1.5 font-medium outline-none transition-all motion-reduce:transition-none',
-                                    'after:absolute after:inset-0 after:-z-10 after:scale-75 after:rounded-md after:bg-foreground after:opacity-0 after:transition-all after:spring-bounce-50 after:spring-duration-200 motion-reduce:after:transition-none',
-                                    'hover:text-background hover:after:scale-100 hover:after:opacity-100',
-                                    'focus-visible:text-background focus-visible:after:scale-100 focus-visible:after:opacity-100',
-                                    'aria-[current=page]:text-background aria-[current=page]:after:scale-100 aria-[current=page]:after:opacity-100',
-                                ]}
-                            >
-                                {title}
-                            </a>
-                        </li>
-                    ))
-                }
+                {mainPages.map(({ href, title, target }) => (
+                    <li>
+                        <a
+                            {href}
+                            {target}
+                            aria-current={Astro.routePattern === href ? 'page' : undefined}
+                            data-nav-link
+                            data-no-external-icon
+                            class:list={[
+                                'pointer-events-auto relative rounded-lg px-2 py-1.5 font-medium outline-none transition-all motion-reduce:transition-none',
+                                'after:absolute after:inset-0 after:-z-10 after:scale-75 after:rounded-md after:bg-foreground after:opacity-0 after:transition-all after:spring-bounce-50 after:spring-duration-200 motion-reduce:after:transition-none',
+                                'hover:text-background hover:after:scale-100 hover:after:opacity-100',
+                                'focus-visible:text-background focus-visible:after:scale-100 focus-visible:after:opacity-100',
+                                'aria-[current=page]:text-background aria-[current=page]:after:scale-100 aria-[current=page]:after:opacity-100',
+                            ]}
+                        >
+                            {title}
+                        </a>
+                    </li>
+                ))}
             </ul>
         </div>
 

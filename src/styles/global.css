@@ -1,8 +1,8 @@
 /* first: its layer has to be below the utilities */
-@import '@blossom-carousel/core/style.css';
-@import 'tailwindcss';
-@import './page-ends.css';
-@import './weight-grow.css';
+@import "@blossom-carousel/core/style.css";
+@import "tailwindcss";
+@import "./page-ends.css";
+@import "./weight-grow.css";
 @plugin 'tailwindcss-spring';
 
 @font-face {
@@ -10,32 +10,33 @@
     font-style: normal;
     font-weight: 100 900;
     font-display: swap;
-    src: url('/fonts/inter/InterVariable.woff2') format('woff2');
+    src: url("/fonts/inter/InterVariable.woff2") format("woff2");
 }
 @font-face {
     font-family: InterVariable;
     font-style: italic;
     font-weight: 100 900;
     font-display: swap;
-    src: url('/fonts/inter/InterVariable-Italic.woff2') format('woff2');
+    src: url("/fonts/inter/InterVariable-Italic.woff2") format("woff2");
 }
 @font-face {
-    font-family: 'Reenie Beanie';
+    font-family: "Reenie Beanie";
     font-style: normal;
     font-weight: 400;
     font-display: swap;
-    src: url('/fonts/reenie-beanie/reenie-beanie-v20-latin-regular.woff2') format('woff2');
+    src: url("/fonts/reenie-beanie/reenie-beanie-v20-latin-regular.woff2")
+        format("woff2");
 }
 
 @theme {
     --font-sans: InterVariable, ui-sans-serif, system-ui, sans-serif;
-    --font-handwriting: 'Reenie Beanie', ui-sans-serif, system-ui, sans-serif;
+    --font-handwriting: "Reenie Beanie", ui-sans-serif, system-ui, sans-serif;
 
     --color-foreground: hsl(20 14% 4%);
     --color-background: hsl(0 0% 95%);
     --color-muted: hsl(0 0% 43%);
     --color-border: hsl(0 0% 85%);
-    --color-secondary: hsl(20 8% 30%);
+    --color-secondary: hsl(0, 0%, 31%);
 
     /* where the reading column of the content grid hits its full width */
     --breakpoint-reading: 46.125rem; /* 738px, rem so that it sorts with the default ones */
@@ -78,9 +79,10 @@
 /* Inline: `--delay` is set on the animated element. On :root, where a theme variable lives, it is
    unset. */
 @theme inline {
-    --animate-fade-in-bottom: fade-in-bottom 0.6s var(--delay, 0s) cubic-bezier(0.4, 0, 0, 1)
-        forwards;
-    --animate-fade-in-left: fade-in-left 0.6s var(--delay, 0s) cubic-bezier(0.4, 0, 0, 1) forwards;
+    --animate-fade-in-bottom: fade-in-bottom 0.6s var(--delay, 0s)
+        cubic-bezier(0.4, 0, 0, 1) forwards;
+    --animate-fade-in-left: fade-in-left 0.6s var(--delay, 0s)
+        cubic-bezier(0.4, 0, 0, 1) forwards;
 }
 
 @layer base {
@@ -135,7 +137,8 @@
             [full-width-start] minmax(var(--gutter), 1fr)
             [breakout-lg-start] minmax(0, var(--breakout-lg))
             [breakout-start] minmax(0, var(--breakout))
-            [content-start] min(100% - (var(--gutter) * 2), var(--reading)) [content-end]
+            [content-start] min(100% - (var(--gutter) * 2), var(--reading))
+            [content-end]
             minmax(0, var(--breakout)) [breakout-end]
             minmax(0, var(--breakout-lg)) [breakout-lg-end]
             minmax(var(--gutter), 1fr) [full-width-end];
@@ -201,7 +204,7 @@
             font-weight: 600;
             &::before,
             &::after {
-                content: '`';
+                content: "`";
             }
         }
         :where(figure):not(:where(.not-prose, .not-prose *)) {
@@ -229,7 +232,7 @@
 
         &::before {
             @apply absolute bottom-[3px] left-1/2 z-[-1] h-px w-full -translate-x-1/2 rounded-md bg-current duration-125 ease-out motion-reduce:duration-0;
-            content: '';
+            content: "";
         }
         &:focus-visible {
             @apply text-background outline-none;
@@ -247,12 +250,12 @@
         }
     }
 
-    a[target='_blank']:not([data-no-external-icon]) {
+    a[target="_blank"]:not([data-no-external-icon]) {
         --weight-grow-icon: 16px; /* the icon below with its margins */
     }
-    a[target='_blank']:not([data-no-external-icon])::after {
+    a[target="_blank"]:not([data-no-external-icon])::after {
         @apply mr-[2px] ml-1 inline-block size-[10px] bg-current;
-        content: '';
+        content: "";
         clip-path: url(#external-link-icon-path);
         transform: perspective(0.1px) translateZ(0);
     }

@@ -2,6 +2,7 @@
 import type { CollectionEntry } from 'astro:content';
 import Icon from '@/components/ui/Icon/Icon.astro';
 import Image from '@/components/ui/Image/Image.astro';
+import { Slider } from './slider';
 
 interface Props {
     items: CollectionEntry<'projects'>[];
@@ -9,16 +10,17 @@ interface Props {
 
 const button =
     'pointer-events-auto scale-50 rounded-md border border-border bg-background p-1 opacity-0 shadow-md spring-bounce-40 spring-duration-200 group-focus-within:scale-100 group-focus-within:opacity-100 group-hover:scale-100 group-hover:opacity-100';
+const slider = Slider.ssr(Astro.locals.collector, {});
 ---
 
 <div
-    data-loading
+    {...slider.root()}
     class="-mt-(--slide-gap) overflow-hidden transition-[opacity,filter,translate] duration-350 [--slide-gap:1.5rem] [--slide-size:15rem] data-loading:translate-y-8 data-loading:opacity-0 data-loading:blur-lg md:[--slide-size:25rem] min-[137.5rem]:[--slide-size:28rem]"
 >
-    <motion-swiper class="group relative mt-[calc(var(--slide-gap)/2)] block">
+    <div class="group relative mt-[calc(var(--slide-gap)/2)]">
         {/* the padding makes room for the titles and focus rings, which stick out of the slides */}
         <ul
-            role="list"
+            {...slider.list()}
             blossom-carousel="true"
             has-repeat="true"
             class="flex pt-[calc(var(--slide-gap)/2)] pb-8 [--slide-scale:1]"
@@ -51,19 +53,21 @@ const button =
         </ul>
         {/* an extra for the mouse: the list scrolls on its own, and to the link that has the focus */}
         <div
-            aria-hidden="true"
             class="pointer-events-none absolute inset-x-0 top-[calc(var(--slide-gap)/2)] z-10 flex h-(--slide-size) items-center justify-between px-4"
         >
-            <button type="button" tabindex="-1" data-step="-1" class={button}>
+            <button {...slider.prevTrigger()} class={button}>
                 <Icon name="chevron-left" class="size-5" />
             </button>
-            <button type="button" tabindex="-1" data-step="1" class={button}>
+            <button {...slider.nextTrigger()} class={button}>
                 <Icon name="chevron-right" class="size-5" />
             </button>
         </div>
-    </motion-swiper>
+    </div>
 </div>
 
 <script>
-    import './motion-swiper';
+    import { mountAll } from 'html-primitives';
+    import { Slider } from './slider';
+
+    mountAll('slider', ({ props }) => new Slider(props).init());
 </script>

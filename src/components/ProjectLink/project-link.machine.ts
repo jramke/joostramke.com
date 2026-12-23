@@ -7,7 +7,8 @@ import { speed } from '@/lib/utils';
 import { bentRect, maskPath, STRAIGHT } from '@/lib/mask';
 import { trail } from '@/lib/timing';
 
-const MAX_VELOCITY = 25;
+/** The speed that bends it all the way, in pixels per millisecond. */
+const MAX_VELOCITY = 1.5;
 const BASE = 0.00096;
 /** Degrees at full speed. */
 const TILT = 2.86;
@@ -38,28 +39,37 @@ export const machine = createMachine<ProjectLinkSchema>({
     },
     implementations: {
         effects: {
-            followPointer({ scope, state }) {
+            followPointer({ scope, state, send }) {
                 const link = getRoot(scope);
                 const image = getImage(scope);
                 // all links share the mask, one at a time is hovered
                 const mask = maskPath('hover-mask', bentRect(0, STRAIGHT));
                 const [x, y, rotate, bendX, bendY] = Array.from({ length: 5 }, () => trail());
-                let pointer = { x: 0, y: 0 };
+                let pointer: { x: number; y: number } | undefined;
                 let last = pointer;
 
                 const follow = () => {
+                    if (!pointer) return;
                     const { left, top } = link.getBoundingClientRect();
-                    x.set(pointer.x - left - image.clientWidth / 2);
-                    y.set(pointer.y - top - image.clientHeight / 2);
+                    // it starts where the pointer is, and trails it from there
+                    const place = last ? 'set' : 'jump';
+                    x[place](pointer.x - left - image.clientWidth / 2);
+                    y[place](pointer.y - top - image.clientHeight / 2);
+                    last ??= pointer;
                 };
                 const move = ({ clientX, clientY }: MouseEvent) => {
                     pointer = { x: clientX, y: clientY };
                     follow();
+                    // the pointer can be over the link before it listens
+                    if (state.matches('idle') && link.matches(':hover')) send({ type: 'ENTER' });
                 };
-                const bend = () => {
-                    const speedX = speed(pointer.x - last.x, MAX_VELOCITY);
+                const bend = ({ delta }: { delta: number }) => {
+                    if (!pointer || !last) return;
+                    // by time, a frame is shorter on a faster screen
+                    const max = MAX_VELOCITY * delta;
+                    const speedX = speed(pointer.x - last.x, max);
                     bendX.set(speedX);
-                    bendY.set(speed(pointer.y - last.y, MAX_VELOCITY));
+                    bendY.set(speed(pointer.y - last.y, max));
                     rotate.set((speedX / 100) * TILT);
                     last = pointer;
                     if (!state.matches('hovered')) return;
@@ -78,11 +88,14 @@ export const machine = createMachine<ProjectLinkSchema>({
                 };
 
                 addEventListener('mousemove', move);
+                // without a move when the page loads or scrolls under the pointer
+                link.addEventListener('mouseenter', move);
                 addEventListener('scroll', follow, { passive: true });
                 const unbind = styleEffect(image, { x, y, rotate });
                 frame.update(bend, true);
                 return () => {
                     removeEventListener('mousemove', move);
+                    link.removeEventListener('mouseenter', move);
                     removeEventListener('scroll', follow);
                     cancelFrame(bend);
                     unbind();

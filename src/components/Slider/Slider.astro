@@ -1,7 +1,7 @@
 ---
 import type { CollectionEntry } from 'astro:content';
-import Icon from './Icon.astro';
-import Image from './Image.astro';
+import Icon from '@/components/ui/Icon/Icon.astro';
+import Image from '@/components/ui/Image/Image.astro';
 
 interface Props {
     items: CollectionEntry<'projects'>[];
@@ -65,5 +65,5 @@ const button =
 </div>
 
 <script>
-    import '@/scripts/motion-swiper';
+    import './motion-swiper';
 </script>

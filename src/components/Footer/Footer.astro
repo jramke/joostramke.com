@@ -1,7 +1,7 @@
 ---
 import signature from '@/assets/signature.png';
 import { footerPages, legalPages, socialPages } from '@/lib/site';
-import FooterLink from './FooterLink.astro';
+import Link from './Link.astro';
 ---
 
 <div class="relative z-[6]" data-elastic {...Astro.props}>
@@ -28,7 +28,7 @@ import FooterLink from './FooterLink.astro';
                             {
                                 footerPages.map(page => (
                                     <li>
-                                        <FooterLink {...page} />
+                                        <Link {...page} />
                                     </li>
                                 ))
                             }
@@ -40,7 +40,7 @@ import FooterLink from './FooterLink.astro';
                             {
                                 socialPages.map(page => (
                                     <li>
-                                        <FooterLink {...page} />
+                                        <Link {...page} />
                                     </li>
                                 ))
                             }
@@ -55,7 +55,7 @@ import FooterLink from './FooterLink.astro';
                         Joost Ramke 2024
                     </span>
                     <div class="flex items-center gap-4">
-                        {legalPages.map(page => <FooterLink {...page} />)}
+                        {legalPages.map(page => <Link {...page} />)}
                     </div>
                 </div>
             </div>
@@ -65,5 +65,5 @@ import FooterLink from './FooterLink.astro';
 </div>
 
 <script>
-    import '@/scripts/elastic-edge';
+    import './elastic-edge';
 </script>

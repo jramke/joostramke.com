@@ -4,7 +4,7 @@ import { createHotkeyStore } from '@zag-js/hotkeys';
 import { mount } from 'html-primitives';
 import { Dialog } from 'html-primitives/dialog';
 import { animate, mix, motionValue, styleEffect } from 'motion';
-import { expoOut } from './timing';
+import { expoOut } from '@/scripts/timing';
 
 const FLAT = 'M 0 0 C 0 0.25 0 0.75 0 1 L 1 1 L 1 0 Z';
 const CURVED = 'M 0 0 C 1.333 0.25 1.333 0.75 0 1 L 1 1 L 1 0 Z';

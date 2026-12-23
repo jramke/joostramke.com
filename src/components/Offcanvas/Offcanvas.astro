@@ -1,7 +1,7 @@
 ---
 import { Dialog } from 'html-primitives/dialog';
 import { offcanvasPages, socialPages } from '@/lib/site';
-import Keyboard from './Keyboard.astro';
+import Keyboard from '@/components/ui/Keyboard/Keyboard.astro';
 
 const dialog = Dialog.ssr(
     Astro.locals.collector,
@@ -34,7 +34,7 @@ const dialog = Dialog.ssr(
 >
 </div>
 
-{/* The curved edge of the panel, the one it closes with is morphed by scripts/navigation.ts */}
+{/* The curved edge of the panel, the one it closes with is morphed by offcanvas.ts */}
 <svg height="0" width="0" class="absolute">
     <defs>
         <clipPath id="offcanvas-mask-open" clipPathUnits="objectBoundingBox">
@@ -129,5 +129,5 @@ const dialog = Dialog.ssr(
 </div>
 
 <script>
-    import '@/scripts/navigation';
+    import './offcanvas';
 </script>

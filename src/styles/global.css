@@ -31,6 +31,10 @@
     --font-sans: InterVariable, ui-sans-serif, system-ui, sans-serif;
     --font-handwriting: 'Reenie Beanie', ui-sans-serif, system-ui, sans-serif;
 
+    /* the only weight besides the default one: headings, hover and focus */
+    --font-weight-*: initial;
+    --font-weight-medium: 450;
+
     --color-foreground: hsl(20 14% 4%);
     --color-background: hsl(0 0% 95%);
     --color-muted: hsl(0 0% 43%);
@@ -108,6 +112,11 @@
         text-wrap: balance;
     }
 
+    b,
+    strong {
+        font-weight: var(--font-weight-medium);
+    }
+
     p,
     li {
         text-wrap: pretty;
@@ -178,11 +187,10 @@
         :where(h1, h2, h3, h4):not(:where(.not-prose, .not-prose *)) {
             margin-top: 3em;
             color: var(--color-foreground);
-            font-weight: 500;
+            font-weight: var(--font-weight-medium);
         }
         :where(h1):not(:where(.not-prose, .not-prose *)) {
             margin-bottom: 0.8888889em;
-            font-weight: 600;
         }
         :where(h2):not(:where(.not-prose, .not-prose *)) {
             margin-bottom: 1em;
@@ -199,7 +207,6 @@
             background-color: --alpha(var(--color-muted) / 20%);
             color: #111827;
             font-size: 0.875em;
-            font-weight: 600;
             &::before,
             &::after {
                 content: '`';
@@ -226,7 +233,7 @@
 
     .text-link,
     a:not([class]) {
-        @apply relative inline-block font-medium text-foreground transition-colors duration-125 motion-reduce:duration-0;
+        @apply relative inline-block text-foreground transition-colors duration-125 motion-reduce:duration-0;
 
         &::before {
             @apply absolute bottom-[3px] left-1/2 z-[-1] h-px w-full -translate-x-1/2 rounded-md bg-current duration-125 ease-out motion-reduce:duration-0;

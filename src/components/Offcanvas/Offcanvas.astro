@@ -16,7 +16,7 @@ const dialog = Dialog.ssr(
     <button
         {...dialog.trigger()}
         hidden
-        class="group pointer-events-auto mr-(--scrollbar-width,0px) rounded-md px-2 py-2 font-medium transition-[opacity,translate,scale,filter,display] duration-150 ease-out-cubic transition-discrete focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-current [&[hidden]]:-translate-y-2 [&[hidden]]:scale-95 [&[hidden]]:opacity-0 [&[hidden]]:blur-[5px] starting:-translate-y-2 starting:scale-95 starting:opacity-0 starting:blur-[5px]"
+        class="group pointer-events-auto mr-(--scrollbar-width,0px) rounded-md px-2 py-2 transition-[opacity,translate,scale,filter,display] duration-150 ease-out-cubic transition-discrete focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-current [&[hidden]]:-translate-y-2 [&[hidden]]:scale-95 [&[hidden]]:opacity-0 [&[hidden]]:blur-[5px] starting:-translate-y-2 starting:scale-95 starting:opacity-0 starting:blur-[5px]"
     >
         <span class="group-aria-expanded:hidden"><span class="sr-only">Open </span>menu</span>
         <span class="hidden group-aria-expanded:inline"
@@ -76,10 +76,7 @@ const dialog = Dialog.ssr(
                                 class="group flex animate-fade-in-left items-center justify-between gap-3 hover:[&_kbd]:bg-white"
                                 style={`--delay: ${index * 0.02}s; --amount: 3rem`}
                             >
-                                <span
-                                    data-text={title}
-                                    class="weight-grow-[600] font-medium transition-all"
-                                >
+                                <span data-text={title} class="weight-grow transition-all">
                                     <span>{title}</span>
                                 </span>
                                 <span
@@ -101,7 +98,7 @@ const dialog = Dialog.ssr(
                 <ul class="flex gap-4 max-sm:flex-col max-sm:gap-2">
                     {socialPages.map(({ href, title, target }, index) => {
                         const classes =
-                            'animate-fade-in-bottom weight-grow-[650] font-medium transition-all sm:weight-grow-center';
+                            'animate-fade-in-bottom weight-grow transition-all sm:weight-grow-center';
                         const style = `--delay: ${index * 0.05}s; --amount: 1rem`;
                         return (
                             <li>

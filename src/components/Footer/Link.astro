@@ -5,7 +5,7 @@ import { pages, type Page } from '@/lib/site';
 type Props = Page & { class?: string };
 
 const { href, title, target, class: className } = Astro.props;
-const classes = ['weight-grow-[500] text-background/65 transition-all', className];
+const classes = ['weight-grow text-background/65 transition-all', className];
 ---
 
 {href === pages.email.href ? (

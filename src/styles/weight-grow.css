@@ -1,11 +1,11 @@
 /* Text that gets bolder on hover and focus, its own or that of its `group`, in a box that is always as
    wide as the bold text:
 
-   <a class="weight-grow-[600] transition-all" data-text="About"><span>About</span></a>
+   <a class="weight-grow transition-all" data-text="About"><span>About</span></a>
 
    An icon, `::after` or a second child, stays next to the text and moves with it. `--weight-grow-icon`
    is its width. */
-@utility weight-grow-* {
+@utility weight-grow {
     display: inline-grid;
     min-width: max-content; /* a flex row would take the room away */
     /* the room that is left, the text, its icon, the room that is left */
@@ -29,17 +29,17 @@
         white-space: nowrap;
         visibility: hidden;
         content: attr(data-text);
-        font-weight: --value([integer]);
+        font-weight: var(--font-weight-medium);
     }
 
     @media (hover: hover) {
         /* an icon that does something else than the text doesn't count */
         &:is(:hover, .group:hover *):not(:has(> :nth-child(2):hover)) {
-            font-weight: --value([integer]);
+            font-weight: var(--font-weight-medium);
         }
     }
     &:is(:focus-visible, :has(> :first-child:focus-visible), .group:focus-visible *) {
-        font-weight: --value([integer]);
+        font-weight: var(--font-weight-medium);
     }
 }
 

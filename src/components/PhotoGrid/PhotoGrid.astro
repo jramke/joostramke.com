@@ -77,7 +77,7 @@ const dialog = Dialog.ssr(collector, { id: 'lightbox', 'aria-label': 'Photo' });
     {/* a click anywhere closes too, this one is for the keyboard and screen readers */}
     <button
         {...dialog.closeTrigger()}
-        class="sr-only rounded-lg bg-background px-2 py-1 font-medium focus-visible:not-sr-only focus-visible:absolute focus-visible:bottom-4 focus-visible:left-4"
+        class="sr-only rounded-lg bg-background px-2 py-1 focus-visible:not-sr-only focus-visible:absolute focus-visible:bottom-4 focus-visible:left-4"
     >
         Close photo
     </button>

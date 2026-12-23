@@ -7,7 +7,7 @@ import Link from './Link.astro';
 
 <div class="relative z-[6]" data-elastic {...Astro.props}>
     {/* the top 100px are cut off: the edge of the footer bulges into them */}
-    <div class="bg-foreground pt-[100px] font-[300] text-background [clip-path:inset(100px_0_0)]">
+    <div class="bg-foreground pt-[100px] text-background [clip-path:inset(100px_0_0)]">
         <footer class="content-grid pt-20" style="--selection-blur-color: var(--color-background)">
             <div class="breakout-lg">
                 <div class="grid grid-cols-2 gap-y-16 md:grid-cols-4">

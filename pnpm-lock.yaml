@@ -14,6 +14,12 @@ importers:
       '@blossom-carousel/core':
         specifier: ^1.4.1
         version: 1.4.1
+      '@zag-js/anatomy':
+        specifier: 2.0.0-next.4
+        version: 2.0.0-next.4
+      '@zag-js/core':
+        specifier: 2.0.0-next.4
+        version: 2.0.0-next.4
       '@zag-js/hotkeys':
         specifier: 2.0.0-next.4
         version: 2.0.0-next.4

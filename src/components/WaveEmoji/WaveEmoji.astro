@@ -1,0 +1,20 @@
+---
+import wave from '@/assets/wave.png';
+import { WaveEmoji } from './wave-emoji';
+
+const emoji = WaveEmoji.ssr(Astro.locals.collector, {});
+---
+
+<img
+    {...emoji.root()}
+    src={wave.src}
+    class="-mt-[5px] ml-1 inline-block size-6 origin-[55%_90%]"
+    alt="Waving emoji"
+/>
+
+<script>
+    import { mountAll } from 'html-primitives';
+    import { WaveEmoji } from './wave-emoji';
+
+    mountAll('waveEmoji', ({ props }) => new WaveEmoji(props).init());
+</script>

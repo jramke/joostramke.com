@@ -47,9 +47,8 @@ const lightbox = Dialog.ssr(
                     {
                         gallery.map(({ data }, index) => (
                             <button
-                                type="button"
+                                {...lightbox.trigger({ value: String(index + 1) })}
                                 aria-label={`Open photo ${index + 1}`}
-                                data-photo-item
                                 class="relative flex cursor-zoom-in items-center justify-center max-lg:[grid-area:auto]! max-lg:transform-none!"
                                 style={`grid-area: ${gridAreas[index]}`}
                             >
@@ -78,6 +77,13 @@ const lightbox = Dialog.ssr(
             {...lightbox.content()}
             class="fixed inset-0 z-50 flex items-center justify-center px-8 outline-none [&_[data-photo]]:flex [&_[data-photo]]:h-[80%] [&_[data-photo]]:cursor-zoom-out [&_img]:h-full [&_img]:w-auto [&_img]:object-contain"
         >
+            {/* a click anywhere closes too, this one is for the keyboard and screen readers */}
+            <button
+                {...lightbox.closeTrigger()}
+                class="sr-only rounded-lg bg-background px-2 py-1 font-medium focus-visible:not-sr-only focus-visible:absolute focus-visible:bottom-4 focus-visible:left-4"
+            >
+                Close photo
+            </button>
         </div>
     </section>
 

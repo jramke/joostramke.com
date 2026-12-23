@@ -1,5 +1,5 @@
-// Photos on a plane larger than the screen, which moves against the pointer. A click on one opens it
-// in a Dialog, where Motion moves the photo itself.
+// Photos on a plane larger than the screen, which moves against the pointer. Each is a trigger of one
+// Dialog, and Motion moves the photo itself into it.
 import { mount } from 'html-primitives';
 import { Dialog } from 'html-primitives/dialog';
 import { animate, cancelFrame, frame, stagger, styleEffect, transformValue } from 'motion';
@@ -36,31 +36,36 @@ class PhotoGrid extends HTMLElement {
     #abort = new AbortController();
     #lightbox!: InstanceType<typeof Lightbox>;
     #open: OpenPhoto | null = null;
+    /** Of the photo in the lightbox, the ones in the grid share another. */
+    #openMask!: SVGPathElement;
 
     connectedCallback() {
         this.#abort = new AbortController();
         const { signal } = this.#abort;
 
+        this.#openMask = maskPath('photo-mask-open', bentRect(BASE, STRAIGHT));
+
+        let trigger: HTMLElement | null = null;
         this.#lightbox = mount('dialog', 'lightbox', ({ props, part }) =>
             new Lightbox({
                 ...props,
                 id: props.id,
-                open: false,
                 initialFocusEl: () => part('content'),
-                finalFocusEl: () => this.#open?.item ?? null,
+                onTriggerValueChange: ({ triggerElement }) => (trigger = triggerElement),
                 onOpenChange: ({ open }) => {
                     if (!open) void this.#hide();
+                    // the machine sets the trigger right after this call
+                    else queueMicrotask(() => trigger && this.#show(trigger));
                 },
             }).init()
         )!;
         this.#lightbox
             .part('content')!
-            .addEventListener('click', () => void this.#hide(), { signal });
+            .addEventListener('click', () => this.#lightbox.api.setOpen(false), { signal });
 
-        const items = [...this.querySelectorAll<HTMLElement>('[data-photo-item]')];
-        for (const item of items) {
-            item.querySelector('img')!.style.clipPath = 'url(#photo-mask)';
-            item.addEventListener('click', () => this.#show(item), { signal });
+        const items = this.#lightbox.parts('trigger');
+        for (const image of this.querySelectorAll('img')) {
+            image.style.clipPath = 'url(#photo-mask)';
         }
         this.#followPointer(items);
 
@@ -74,8 +79,7 @@ class PhotoGrid extends HTMLElement {
 
     disconnectedCallback() {
         this.#abort.abort();
-        // `mount()` of html-primitives 0.0.2 returns a mounted instance, on the next visit that would
-        // be the one of this visit
+        // `mount()` of html-primitives 0.0.2 would return this instance again on the next visit
         this.#lightbox.destroy();
     }
 
@@ -140,7 +144,42 @@ class PhotoGrid extends HTMLElement {
     }
 
     #show(item: HTMLElement) {
-        if (this.#open) return;
+        // opened again on its way back, it turns around
+        const isReturning = this.#open?.item === item;
+        if (!isReturning) {
+            this.#land();
+            this.#open = this.#lift(item);
+        }
+        const { photo, bend, scale } = this.#open!;
+        this.#open!.isClosing = false;
+
+        bendInFlight(this.#openMask, { rest: BASE, base: BASE_MOVING, bend, turn: 0.11 });
+        const from = isReturning ? { x: null, y: null } : this.#wayBack();
+        animate(
+            photo,
+            { x: [from.x, 0], y: [from.y, 0], scale: [isReturning ? null : scale, 1] },
+            flight
+        );
+    }
+
+    async #hide() {
+        const open = this.#open;
+        if (!open) return;
+        open.isClosing = true;
+
+        const bend = {
+            left: back(open.bend.left),
+            bottom: back(open.bend.bottom),
+            right: back(open.bend.right),
+            top: back(open.bend.top),
+        };
+        bendInFlight(this.#openMask, { rest: BASE, base: BASE_MOVING, bend, turn: 0.21 });
+        await animate(open.photo, { ...this.#wayBack(), scale: open.scale }, flight);
+        if (this.#open === open && open.isClosing) this.#land();
+    }
+
+    /** Moves the photo from the grid into the lightbox. */
+    #lift(item: HTMLElement): OpenPhoto {
         const photo = item.querySelector<HTMLElement>('[data-photo]')!;
         const image = photo.querySelector('img')!;
         const lightbox = this.#lightbox.part('content')!;
@@ -153,46 +192,24 @@ class PhotoGrid extends HTMLElement {
         // on a narrow screen the image does not fill its box
         const width = Math.min(to.width, (to.height * image.naturalWidth) / image.naturalHeight);
 
-        const bend = bendBetween(from, to);
-        const scale = from.width / width;
-        this.#open = { item, photo, image, bend, scale, isClosing: false };
-        this.#lightbox.updateProps({ open: true });
-
-        const mask = maskPath('photo-mask-open', bentRect(BASE, STRAIGHT));
         image.style.clipPath = 'url(#photo-mask-open)';
-        bendInFlight(mask, { rest: BASE, base: BASE_MOVING, bend, turn: 0.11 });
-        const { x, y } = this.#wayBack();
-        animate(photo, { x: [x, 0], y: [y, 0], scale: [scale, 1] }, flight);
+        const bend = bendBetween(from, to);
+        return { item, photo, image, bend, scale: from.width / width, isClosing: false };
     }
 
-    async #hide() {
-        if (!this.#open || this.#open.isClosing) return;
-        this.#open.isClosing = true;
-        const { item, photo, image, bend, scale } = this.#open;
-        const lightbox = this.#lightbox.part('content')!;
-        this.#lightbox.updateProps({ open: false });
+    /** Puts the photo back into the grid. */
+    #land() {
+        if (!this.#open) return;
+        const { item, photo, image } = this.#open;
+        this.#open = null;
 
-        bendInFlight(document.querySelector('#photo-mask-open path')!, {
-            rest: BASE,
-            base: BASE_MOVING,
-            bend: {
-                left: back(bend.left),
-                bottom: back(bend.bottom),
-                right: back(bend.right),
-                top: back(bend.top),
-            },
-            turn: 0.21,
-        });
-        await animate(photo, { ...this.#wayBack(), scale }, flight);
-
+        photo.parentElement!.hidden = true;
         item.append(photo);
         item.style.height = '';
         // now for this frame, and for Motion, which would write its last values again
         photo.style.transform = '';
         animate(photo, { x: 0, y: 0, scale: 1 }, { duration: 0 });
         image.style.clipPath = 'url(#photo-mask)';
-        lightbox.hidden = true;
-        this.#open = null;
     }
 
     /** From the middle of the lightbox to the middle of the place in the grid. */

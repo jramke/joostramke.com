@@ -1,18 +1,19 @@
 // Photos on a plane larger than the screen, which moves against the pointer. A click on one opens it
-// in a Dialog, where GSAP moves the photo itself.
-import { gsap } from 'gsap';
+// in a Dialog, where Motion moves the photo itself.
 import { mount } from 'html-primitives';
 import { Dialog } from 'html-primitives/dialog';
-import { lerp, speed } from '@/lib/utils';
-import { bendBetween, boundsOf, Flip, smoothIn } from './flip';
-import { bentRect, maskPath, type Bend } from './mask';
+import { animate, cancelFrame, frame, stagger, styleEffect, transformValue } from 'motion';
+import { speed } from '@/lib/utils';
+import { bendBetween, bendInFlight, bentRect, maskPath, STRAIGHT, type Bend } from './mask';
+import { flight, quadOut, trail } from './timing';
 
 const MAX_VELOCITY = 20;
-const LERP = 0.1;
 const BASE = 0.05;
 const BASE_MOVING = 0.08;
-const TILT = 0.0005;
-const STRAIGHT: Bend = { left: 0, bottom: 0, right: 0, top: 0 };
+/** Degrees at full speed. */
+const TILT = 2.86;
+/** How far a photo moves on its own at most, in pixels. */
+const DRIFT = 150;
 
 // The photo flies back after the dialog closed, so `hidden` is set here.
 const Lightbox = Dialog.withParts({
@@ -22,171 +23,185 @@ const Lightbox = Dialog.withParts({
 interface OpenPhoto {
     item: HTMLElement;
     photo: HTMLElement;
-    mask: SVGPathElement;
-    state: Flip.FlipState;
+    image: HTMLImageElement;
     bend: Bend;
+    /** The size of the photo in the grid, relative to its size in the lightbox. */
+    scale: number;
+    isClosing: boolean;
 }
 
 const back = (side: number) => -side * 0.5;
 
 class PhotoGrid extends HTMLElement {
     #abort = new AbortController();
-    #items: HTMLElement[] = [];
-    #offsets: { x: number; y: number }[] = [];
-    #masks: SVGPathElement[] = [];
     #lightbox!: InstanceType<typeof Lightbox>;
     #open: OpenPhoto | null = null;
-    #isAnimating = false;
-
-    #plane = { x: 0, y: 0 };
-    #last = { x: 0, y: 0 };
-    #velocity = { x: 0, y: 0 };
 
     connectedCallback() {
         this.#abort = new AbortController();
-        this.#items = [...this.querySelectorAll<HTMLElement>('[data-photo-item]')];
-        this.#offsets = this.#items.map(() => ({
-            x: gsap.utils.random(0, 150),
-            y: gsap.utils.random(0, 150),
-        }));
-        this.#masks = this.#items.map((item, index) => {
-            const id = `photo-mask-${index}`;
-            item.querySelector('img')!.style.clipPath = `url(#${id})`;
-            return maskPath(id, bentRect(BASE, STRAIGHT));
-        });
+        const { signal } = this.#abort;
 
-        this.#lightbox = mount('dialog', 'lightbox', ({ props }) =>
+        this.#lightbox = mount('dialog', 'lightbox', ({ props, part }) =>
             new Lightbox({
                 ...props,
                 id: props.id,
                 open: false,
-                initialFocusEl: () => this.#lightbox.part('content'),
+                initialFocusEl: () => part('content'),
                 finalFocusEl: () => this.#open?.item ?? null,
                 onOpenChange: ({ open }) => {
-                    if (!open) this.#hide();
+                    if (!open) void this.#hide();
                 },
             }).init()
         )!;
+        this.#lightbox
+            .part('content')!
+            .addEventListener('click', () => void this.#hide(), { signal });
 
-        const { signal } = this.#abort;
-        this.#items.forEach((item, index) =>
-            item.addEventListener('click', () => this.#show(item, this.#masks[index]), { signal })
-        );
-        this.#lightbox.part('content')!.addEventListener('click', () => this.#hide(), { signal });
-        this.parentElement!.addEventListener('mousemove', event => this.#move(event), { signal });
+        const items = [...this.querySelectorAll<HTMLElement>('[data-photo-item]')];
+        for (const item of items) {
+            item.querySelector('img')!.style.clipPath = 'url(#photo-mask)';
+            item.addEventListener('click', () => this.#show(item), { signal });
+        }
+        this.#followPointer(items);
 
-        gsap.set(this, { xPercent: -50, yPercent: -50 });
         this.classList.remove('opacity-0');
-        gsap.fromTo(
-            this.#items,
-            { opacity: 0, scale: 0 },
-            { opacity: 1, scale: 1, stagger: 0.04, delay: 0.2 }
+        animate(
+            items,
+            { opacity: [0, 1], scale: [0, 1] },
+            { duration: 0.5, ease: quadOut, delay: stagger(0.04, { startDelay: 0.2 }) }
         );
-        this.#render();
     }
 
     disconnectedCallback() {
         this.#abort.abort();
-        // `mount()` returns a mounted instance, on the next visit that would be the one of this visit
+        // `mount()` of html-primitives 0.0.2 returns a mounted instance, on the next visit that would
+        // be the one of this visit
         this.#lightbox.destroy();
     }
 
-    #move({ clientX, clientY }: MouseEvent) {
-        if (this.#open) return;
-        const { offsetWidth: width, offsetHeight: height } = this.parentElement!;
-        const x = (clientX - width / 2) / width;
-        const y = (clientY - height / 2) / height;
-        this.#plane = { x: -x * (this.offsetWidth - width), y: -y * (this.offsetHeight - height) };
+    #followPointer(items: HTMLElement[]) {
+        const { signal } = this.#abort;
+        const area = this.parentElement!;
+        const mask = maskPath('photo-mask', bentRect(BASE, STRAIGHT));
 
-        gsap.to(this, { ...this.#plane, xPercent: -50, yPercent: -50, duration: 1 });
-        gsap.to(this.#items, {
-            x: index => x * this.#offsets[index].x,
-            y: index => y * this.#offsets[index].y,
+        const plane = { stiffness: 36, damping: 12 };
+        const [planeX, planeY] = [trail(plane), trail(plane)];
+        const [driftX, driftY, rotate, bendX, bendY] = Array.from({ length: 5 }, () => trail());
+        let target = { x: 0, y: 0 };
+        let last = target;
+
+        area.addEventListener(
+            'mousemove',
+            ({ clientX, clientY }) => {
+                if (this.#open) return;
+                const { offsetWidth: width, offsetHeight: height } = area;
+                const x = (clientX - width / 2) / width;
+                const y = (clientY - height / 2) / height;
+                target = {
+                    x: -x * (this.offsetWidth - width),
+                    y: -y * (this.offsetHeight - height),
+                };
+                planeX.set(target.x);
+                planeY.set(target.y);
+                driftX.set(x);
+                driftY.set(y);
+            },
+            { signal }
+        );
+
+        const bend = () => {
+            const speedX = speed(target.x - last.x, MAX_VELOCITY);
+            bendX.set(speedX);
+            bendY.set(speed(target.y - last.y, MAX_VELOCITY));
+            rotate.set((speedX / 100) * TILT);
+            last = target;
+
+            const [horizontal, vertical] = [bendX.get(), bendY.get()];
+            const sides = { left: horizontal, right: horizontal, bottom: vertical, top: vertical };
+            mask.setAttribute('d', bentRect(BASE, sides));
+        };
+
+        const unbind = [
+            styleEffect(this, { x: planeX, y: planeY }),
+            ...items.map(item => {
+                const [strengthX, strengthY] = [Math.random() * DRIFT, Math.random() * DRIFT];
+                return styleEffect(item, {
+                    x: transformValue(() => driftX.get() * strengthX),
+                    y: transformValue(() => driftY.get() * strengthY),
+                    rotate,
+                });
+            }),
+        ];
+        frame.update(bend, true);
+        signal.addEventListener('abort', () => {
+            cancelFrame(bend);
+            for (const stop of unbind) stop();
         });
     }
 
-    #render() {
-        if (this.#abort.signal.aborted || this.#open) return;
-        requestAnimationFrame(() => this.#render());
-
-        const { x, y } = this.#plane;
-        const speedX = speed(x - this.#last.x, MAX_VELOCITY);
-        this.#velocity = {
-            x: lerp(this.#velocity.x, speedX, LERP),
-            y: lerp(this.#velocity.y, speed(y - this.#last.y, MAX_VELOCITY), LERP),
-        };
-        this.#last = { x, y };
-
-        const { x: horizontal, y: vertical } = this.#velocity;
-        const bend = { left: horizontal, right: horizontal, bottom: vertical, top: vertical };
-        gsap.to(this.#masks, { attr: { d: bentRect(BASE, bend) } });
-        gsap.to(this.#items, { rotate: (speedX * TILT * 180) / Math.PI });
-    }
-
-    #show(item: HTMLElement, mask: SVGPathElement) {
+    #show(item: HTMLElement) {
         if (this.#open) return;
         const photo = item.querySelector<HTMLElement>('[data-photo]')!;
+        const image = photo.querySelector('img')!;
         const lightbox = this.#lightbox.part('content')!;
 
-        this.#isAnimating = true;
-        this.#velocity = { x: 0, y: 0 };
-        gsap.killTweensOf(this);
-        gsap.killTweensOf(this.#items);
-        gsap.set(item, { height: item.offsetHeight });
-
-        const state = Flip.getState(photo);
+        const from = photo.getBoundingClientRect();
+        item.style.height = `${item.offsetHeight}px`;
         lightbox.hidden = false;
         lightbox.append(photo);
-        const bend = bendBetween(boundsOf(state), photo.getBoundingClientRect());
-        this.#open = { item, photo, mask, state, bend };
+        const to = photo.getBoundingClientRect();
+        // on a narrow screen the image does not fill its box
+        const width = Math.min(to.width, (to.height * image.naturalWidth) / image.naturalHeight);
+
+        const bend = bendBetween(from, to);
+        const scale = from.width / width;
+        this.#open = { item, photo, image, bend, scale, isClosing: false };
         this.#lightbox.updateProps({ open: true });
 
-        this.#bendWhileMoving(mask, bend, 0.15);
-        Flip.from(state, {
-            ease: smoothIn,
-            duration: 0.8,
-            onComplete: () => {
-                this.#isAnimating = false;
-            },
-        });
+        const mask = maskPath('photo-mask-open', bentRect(BASE, STRAIGHT));
+        image.style.clipPath = 'url(#photo-mask-open)';
+        bendInFlight(mask, { rest: BASE, base: BASE_MOVING, bend, turn: 0.11 });
+        const { x, y } = this.#wayBack();
+        animate(photo, { x: [x, 0], y: [y, 0], scale: [scale, 1] }, flight);
     }
 
-    #hide() {
-        if (!this.#open || this.#isAnimating) return;
-        const { item, photo, mask, state, bend } = this.#open;
-        this.#isAnimating = true;
+    async #hide() {
+        if (!this.#open || this.#open.isClosing) return;
+        this.#open.isClosing = true;
+        const { item, photo, image, bend, scale } = this.#open;
+        const lightbox = this.#lightbox.part('content')!;
         this.#lightbox.updateProps({ open: false });
 
-        this.#bendWhileMoving(
-            mask,
-            {
+        bendInFlight(document.querySelector('#photo-mask-open path')!, {
+            rest: BASE,
+            base: BASE_MOVING,
+            bend: {
                 left: back(bend.left),
                 bottom: back(bend.bottom),
                 right: back(bend.right),
                 top: back(bend.top),
             },
-            0.25
-        );
-        Flip.to(state, {
-            targets: photo,
-            ease: smoothIn,
-            duration: 0.8,
-            onComplete: () => {
-                item.append(photo);
-                gsap.set(photo, { clearProps: 'all' });
-                gsap.set(item, { clearProps: 'height' });
-                this.#lightbox.part('content')!.hidden = true;
-                this.#open = null;
-                this.#isAnimating = false;
-                this.#render();
-            },
+            turn: 0.21,
         });
+        await animate(photo, { ...this.#wayBack(), scale }, flight);
+
+        item.append(photo);
+        item.style.height = '';
+        // now for this frame, and for Motion, which would write its last values again
+        photo.style.transform = '';
+        animate(photo, { x: 0, y: 0, scale: 1 }, { duration: 0 });
+        image.style.clipPath = 'url(#photo-mask)';
+        lightbox.hidden = true;
+        this.#open = null;
     }
 
-    #bendWhileMoving(mask: SVGPathElement, bend: Bend, until: number) {
-        gsap.killTweensOf(mask);
-        gsap.to(mask, { attr: { d: bentRect(BASE_MOVING, bend) }, delay: 0.04 });
-        gsap.to(mask, { attr: { d: bentRect(BASE, STRAIGHT) }, delay: until });
+    /** From the middle of the lightbox to the middle of the place in the grid. */
+    #wayBack() {
+        const [to, from] = [this.#open!.item, this.#lightbox.part('content')!].map(element => {
+            const { x, y, width, height } = element.getBoundingClientRect();
+            return { x: x + width / 2, y: y + height / 2 };
+        });
+        return { x: to.x - from.x, y: to.y - from.y };
     }
 }
 

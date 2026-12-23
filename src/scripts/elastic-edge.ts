@@ -1,6 +1,7 @@
 // The top edge of the footer sticks to the pointer that crosses it, and snaps back.
-import { gsap } from 'gsap';
+import { animate } from 'motion';
 import { maskPath } from './mask';
+import { quadOut } from './timing';
 
 const EDGE = 100;
 
@@ -23,8 +24,7 @@ const edge = (x = width / 2, y = EDGE) =>
 new ResizeObserver(() => {
     width = footer.clientWidth;
     height = footer.clientHeight;
-    gsap.killTweensOf(path);
-    gsap.set(path, { attr: { d: edge() } });
+    animate(path, { d: edge() }, { duration: 0 });
 }).observe(footer);
 
 if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
@@ -32,10 +32,10 @@ if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
         const side = Math.sign(offsetY - EDGE);
         if (lastSide && lastSide !== side) isStuck = true;
         lastSide = side;
-        if (isStuck) gsap.to(path, { attr: { d: edge(offsetX, offsetY) }, duration: 0.1 });
+        if (isStuck) animate(path, { d: edge(offsetX, offsetY) }, { duration: 0.1, ease: quadOut });
     });
     area.addEventListener('mouseleave', () => {
         isStuck = false;
-        gsap.to(path, { attr: { d: edge() }, ease: 'elastic.out(1, 0.125)', duration: 2 });
+        animate(path, { d: edge() }, { type: 'spring', stiffness: 640, damping: 7 });
     });
 }

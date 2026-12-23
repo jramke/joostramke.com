@@ -1,26 +1,22 @@
 // An image that follows the pointer over the link it is in, bent and tilted by the movement.
-import { gsap } from 'gsap';
-import { lerp, speed } from '@/lib/utils';
-import { bentRect, maskPath } from './mask';
+import { animate, cancelFrame, frame, styleEffect } from 'motion';
+import { speed } from '@/lib/utils';
+import { bentRect, maskPath, STRAIGHT } from './mask';
+import { trail } from './timing';
 
 const MAX_VELOCITY = 25;
-const LERP = 0.1;
-const BASE = 0.08;
-const TILT = 0.0005;
+const BASE = 0.00096;
+/** Degrees at full speed. */
+const TILT = 2.86;
 
 class HoverImage extends HTMLElement {
     #abort = new AbortController();
-    #link = this.parentElement!;
-    #mask!: SVGPathElement;
-    #isVisible = false;
-    #pointer = { x: 0, y: 0 };
-    #last = { x: 0, y: 0 };
-    #velocity = { x: 0, y: 0 };
 
     connectedCallback() {
         this.#abort = new AbortController();
-        this.#link = this.parentElement!;
-        this.#mask = maskPath('hover-mask', bentRect(0, { left: 0, bottom: 0, right: 0, top: 0 }));
+        const { signal } = this.#abort;
+        const link = this.parentElement!;
+        const mask = maskPath('hover-mask', bentRect(0, STRAIGHT));
         this.style.clipPath = 'url(#hover-mask)';
 
         // without hover the image never shows, so it doesn't fly to the project either
@@ -28,52 +24,61 @@ class HoverImage extends HTMLElement {
         this.classList.toggle('flip-none', !canHover);
         if (!canHover) return;
 
-        const { signal } = this.#abort;
-        addEventListener('mousemove', event => this.#follow(event), { signal });
-        addEventListener('scroll', () => this.#follow(), { signal, passive: true });
-        this.#link.addEventListener('mouseenter', () => this.#toggle(true), { signal });
-        this.#link.addEventListener('mouseleave', () => this.#toggle(false), { signal });
-        this.#render();
+        const x = trail();
+        const y = trail();
+        const rotate = trail();
+        const bendX = trail();
+        const bendY = trail();
+        let pointer = { x: 0, y: 0 };
+        let last = pointer;
+        let isVisible = false;
+
+        const follow = () => {
+            const { left, top } = link.getBoundingClientRect();
+            x.set(pointer.x - left - this.clientWidth / 2);
+            y.set(pointer.y - top - this.clientHeight / 2);
+        };
+        const toggle = (visible: boolean) => {
+            isVisible = visible;
+            animate(this, { opacity: visible ? 1 : 0 }, { duration: 0.15 });
+        };
+        const bend = () => {
+            const speedX = speed(pointer.x - last.x, MAX_VELOCITY);
+            bendX.set(speedX);
+            bendY.set(speed(pointer.y - last.y, MAX_VELOCITY));
+            rotate.set((speedX / 100) * TILT);
+            last = pointer;
+            // the mask is shared: only the image in view writes it
+            if (!isVisible) return;
+
+            const [horizontal, vertical] = [bendX.get(), bendY.get()];
+            const base = BASE * Math.max(Math.abs(horizontal), Math.abs(vertical));
+            const sides = { left: horizontal, right: horizontal, bottom: vertical, top: vertical };
+            mask.setAttribute('d', bentRect(base, sides));
+        };
+
+        addEventListener(
+            'mousemove',
+            event => {
+                pointer = { x: event.clientX, y: event.clientY };
+                follow();
+            },
+            { signal }
+        );
+        addEventListener('scroll', follow, { signal, passive: true });
+        link.addEventListener('mouseenter', () => toggle(true), { signal });
+        link.addEventListener('mouseleave', () => toggle(false), { signal });
+
+        const unbind = styleEffect(this, { x, y, rotate });
+        frame.update(bend, true);
+        signal.addEventListener('abort', () => {
+            cancelFrame(bend);
+            unbind();
+        });
     }
 
     disconnectedCallback() {
         this.#abort.abort();
-        gsap.killTweensOf(this);
-    }
-
-    #toggle(isVisible: boolean) {
-        this.#isVisible = isVisible;
-        gsap.to(this, { opacity: isVisible ? 1 : 0, duration: 0.15 });
-    }
-
-    #follow(pointer?: MouseEvent) {
-        if (pointer) this.#pointer = { x: pointer.clientX, y: pointer.clientY };
-        const { left, top } = this.#link.getBoundingClientRect();
-        gsap.to(this, {
-            x: this.#pointer.x - left - this.clientWidth / 2,
-            y: this.#pointer.y - top - this.clientHeight / 2,
-        });
-    }
-
-    #render() {
-        if (this.#abort.signal.aborted) return;
-        requestAnimationFrame(() => this.#render());
-
-        const { x, y } = this.#pointer;
-        const speedX = speed(x - this.#last.x, MAX_VELOCITY);
-        this.#velocity = {
-            x: lerp(this.#velocity.x, speedX, LERP),
-            y: lerp(this.#velocity.y, speed(y - this.#last.y, MAX_VELOCITY), LERP),
-        };
-        this.#last = { x, y };
-        // the mask is shared: only the image in view writes it
-        if (!this.#isVisible) return;
-
-        const { x: horizontal, y: vertical } = this.#velocity;
-        const base = (BASE / 100) * 1.2 * Math.max(Math.abs(horizontal), Math.abs(vertical));
-        const bend = { left: horizontal, right: horizontal, bottom: vertical, top: vertical };
-        gsap.to(this.#mask, { attr: { d: bentRect(base, bend) } });
-        gsap.to(this, { rotate: (speedX * TILT * 180) / Math.PI });
     }
 }
 

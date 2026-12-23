@@ -19,7 +19,7 @@
         "@zag-js/core": "2.0.0-next.4",
         "@zag-js/hotkeys": "2.0.0-next.4",
         "astro": "^7.5.3",
-        "html-primitives": "0.0.2",
+        "html-primitives": "0.0.4",
         "motion": "^15.0.3"
     },
     "devDependencies": {

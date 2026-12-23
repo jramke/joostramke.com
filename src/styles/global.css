@@ -1,3 +1,5 @@
+/* first: its layer has to be below the utilities */
+@import '@blossom-carousel/core/style.css';
 @import 'tailwindcss';
 @plugin 'tailwindcss-spring';
 

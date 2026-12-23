@@ -10,21 +10,17 @@ const dialog = Dialog.ssr(
 );
 ---
 
-<div class="fixed top-8 right-8 z-[52] lg:top-10 lg:right-10">
+{/* inverted twice, by itself and by what is under it: dark on light, light on dark */}
+<div class="fixed top-8 right-6 z-[52] mix-blend-difference invert lg:top-10 lg:right-8">
     <button
         {...dialog.trigger()}
         hidden
-        class="group pointer-events-auto mr-(--scrollbar-width,0px) rounded-lg border border-border bg-white px-2 py-1 transition-[box-shadow,opacity,translate,scale,filter,display] duration-150 ease-out-cubic transition-discrete not-aria-expanded:shadow-md [&[hidden]]:-translate-y-2 [&[hidden]]:scale-95 [&[hidden]]:opacity-0 [&[hidden]]:blur-[5px] starting:-translate-y-2 starting:scale-95 starting:opacity-0 starting:blur-[5px]"
+        class="group pointer-events-auto mr-(--scrollbar-width,0px) rounded-md px-2 py-2 font-medium transition-[opacity,translate,scale,filter,display] duration-150 ease-out-cubic transition-discrete focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-current [&[hidden]]:-translate-y-2 [&[hidden]]:scale-95 [&[hidden]]:opacity-0 [&[hidden]]:blur-[5px] starting:-translate-y-2 starting:scale-95 starting:opacity-0 starting:blur-[5px]"
     >
-        <span class="flex items-center gap-2">
-            <span class="font-medium group-aria-expanded:hidden">
-                <span class="sr-only">Open </span>menu
-            </span>
-            <span class="hidden font-medium group-aria-expanded:inline">
-                close<span class="sr-only"> menu</span>
-            </span>
-            <span aria-hidden="true" class="has-[>[hidden]]:hidden"><Keyboard key="M" /></span>
-        </span>
+        <span class="group-aria-expanded:hidden"><span class="sr-only">Open </span>menu</span>
+        <span class="hidden group-aria-expanded:inline"
+            >close<span class="sr-only"> menu</span></span
+        >
     </button>
 </div>
 

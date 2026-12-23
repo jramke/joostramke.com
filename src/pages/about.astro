@@ -1,0 +1,89 @@
+---
+import me from '@/assets/me.jpg';
+import Arrow from '@/components/Arrow.astro';
+import Image from '@/components/Image.astro';
+import Layout from '@/layouts/Layout.astro';
+import { pages } from '@/lib/site';
+import { getAge } from '@/lib/utils';
+---
+
+<Layout title="About">
+    <section>
+        <div class="content-grid prose">
+            <h1>About me</h1>
+            <p>
+                I'm Joost Ramke a <span data-age>{getAge()}</span> years old Design Engineer passionate
+                about building digital experiences that seamlessly blend form and function. At
+                <a href="https://weareslim.de" target="_blank">weareslim</a>, I'm dedicated to pushing
+                the boundaries of design and development to create innovative solutions that solve
+                real-world problems.
+            </p>
+
+            <div class="flex items-center gap-9">
+                <div
+                    class="peer mt-8 mb-2 flex w-[250px] shrink-0 -rotate-6 rounded-[2px] bg-white p-3 shadow-xl shadow-foreground/6 spring-bounce-40 spring-duration-[250] hover:scale-110 hover:-rotate-2 hover:shadow-foreground/3 max-reading:ml-2.5 [&>figure]:mt-0 [&>figure]:mb-10"
+                >
+                    <Image
+                        src={me}
+                        alt="Joost Ramke"
+                        sizes="250px"
+                        loading="eager"
+                        class="aspect-[0.95] object-cover object-[50%_30%]"
+                    />
+                </div>
+                <div
+                    class="flex gap-5 transition-colors duration-200 peer-hover:text-foreground max-sm:hidden [&>svg]:opacity-90"
+                >
+                    <Arrow class="w-20" />
+                    <span class="-translate-y-2 font-handwriting text-2xl whitespace-nowrap"
+                        >Hi, nice to meet you :)</span
+                    >
+                </div>
+            </div>
+
+            <h2>My journey</h2>
+            <p>
+                Everything started behind the camera from my dad, capturing beautiful moments
+                through a lens — something that still brings me joy <a href={pages.gallery.href}
+                    >today</a
+                >.
+            </p>
+            <p>
+                But I also loved working with computers and discovered my passion for graphic design.
+                Driven by a desire to bring ideas to life, this passion more and more shifted
+                towards web design and more interactive stuff. In 2019 I finally started to code wich
+                opened up a whole new world for me.
+            </p>
+            <p>
+                I love working at the intersection of design and code. I'm obsessed with carefully
+                crafted components, robust design systems and excellent animations.
+            </p>
+            <p>
+                For all the nerdy details, feel free to browse my <a
+                    href={pages.cv.href}
+                    target={pages.cv.target}>{pages.cv.title}</a
+                >.
+            </p>
+
+            <h2>Sports</h2>
+            <p>
+                In addition to everything else, sports play a big role in my life. I love football
+                and have been playing it since I was a kid — around 20 years in several clubs.
+            </p>
+            <p>
+                I also enjoy trying out new sports like skating, skiing, judo, or archery.
+                Currently, I'm focusing on weightlifting and bodybuilding.
+            </p>
+        </div>
+    </section>
+
+    <script>
+        import { getAge } from '@/lib/utils';
+
+        // the page may have been built before the last birthday
+        document.addEventListener('astro:page-load', () => {
+            const age = document.querySelector('[data-age]');
+            if (age) age.textContent = String(getAge());
+        });
+    </script>
+</Layout>

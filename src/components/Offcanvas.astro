@@ -1,0 +1,134 @@
+---
+import { Dialog } from 'html-primitives/dialog';
+import { offcanvasPages, socialPages } from '@/lib/site';
+import Keyboard from './Keyboard.astro';
+
+const dialog = Dialog.ssr(
+    Astro.locals.collector,
+    { id: 'nav', 'aria-label': 'Navigation' },
+    { autoMount: false }
+);
+const flat = 'M 0 0 C 0 0.25 0 0.75 0 1 L 1 1 L 1 0 Z';
+---
+
+<div class="fixed top-8 right-8 z-[52] lg:top-10 lg:right-10">
+    <button
+        {...dialog.trigger()}
+        hidden
+        class="group pointer-events-auto mr-(--scrollbar-width,0px) rounded-lg border border-border bg-white px-2 py-1 transition-[box-shadow,opacity,translate,scale,filter,display] duration-150 ease-out-cubic transition-discrete not-aria-expanded:shadow-md [&[hidden]]:-translate-y-2 [&[hidden]]:scale-95 [&[hidden]]:opacity-0 [&[hidden]]:blur-[5px] starting:-translate-y-2 starting:scale-95 starting:opacity-0 starting:blur-[5px]"
+    >
+        <span class="flex items-center gap-2">
+            <span class="font-medium group-aria-expanded:hidden">
+                <span class="sr-only">Open </span>menu
+            </span>
+            <span class="hidden font-medium group-aria-expanded:inline">
+                close<span class="sr-only"> menu</span>
+            </span>
+            <span aria-hidden="true"><Keyboard keys={['shift', 'M']} /></span>
+        </span>
+    </button>
+</div>
+
+<div
+    {...dialog.backdrop()}
+    class="fixed inset-0 z-50 bg-black/50 backdrop-blur-xs transition-[opacity,display] duration-300 ease-linear transition-discrete data-[state=closed]:opacity-0 data-[state=closed]:duration-500 starting:data-[state=open]:opacity-0"
+>
+</div>
+
+{/* The curved edge of the panel, morphed by scripts/navigation.ts */}
+<svg height="0" width="0" class="absolute">
+    <defs>
+        <clipPath id="offcanvas-mask-open" clipPathUnits="objectBoundingBox">
+            <path d={flat}></path>
+        </clipPath>
+        <clipPath id="offcanvas-mask-close" clipPathUnits="objectBoundingBox">
+            <path d={flat}></path>
+        </clipPath>
+    </defs>
+</svg>
+
+<div
+    {...dialog.content()}
+    class="fixed top-0 right-0 z-[51] h-screen w-[500px] max-w-[100vw] translate-x-[calc(var(--x)*1%+var(--open-width)*2)] bg-background outline-none [--close-width:100px] [--open-width:100px] [--x:100]"
+>
+    <div
+        class="absolute top-0 left-[calc(-1*var(--open-width)-var(--close-width)+1px)] h-full w-(--open-width) bg-background [clip-path:url(#offcanvas-mask-open)]"
+    >
+    </div>
+    <div
+        class="absolute top-0 left-[calc(-1*var(--close-width)+1px)] h-full w-(--close-width) bg-background [clip-path:url(#offcanvas-mask-close)]"
+    >
+    </div>
+    {/* `after` covers the gap on the right while the panel overshoots */}
+    <div
+        class="relative size-full after:absolute after:top-0 after:left-[calc(100%-1px)] after:h-full after:w-[100px] after:bg-background"
+    >
+        <nav
+            class="flex h-full flex-col justify-between px-8 py-28 pb-14 md:py-36 lg:px-10 lg:py-48 lg:pl-4"
+        >
+            <div>
+                <span
+                    class="inline-block animate-fade-in-left pb-3 text-muted"
+                    style="--amount: 1rem">Navigation</span
+                >
+                <ul class="space-y-3">
+                    {
+                        offcanvasPages.map(({ href, title, target }, index) => (
+                            <li>
+                                <a
+                                    {href}
+                                    {target}
+                                    data-shortcut={index + 1}
+                                    data-no-external-icon
+                                    class="group flex animate-fade-in-left items-center justify-between gap-3 hover:[&_kbd]:bg-white"
+                                    style={`--delay: ${index * 0.02}s; --amount: 3rem`}
+                                >
+                                    <span class="font-medium transition-all group-hover:font-[600] group-focus-visible:font-[600]">
+                                        {title}
+                                    </span>
+                                    <span
+                                        aria-hidden="true"
+                                        class="h-px w-full bg-border transition-colors group-hover:bg-foreground/50 group-focus-visible:bg-foreground/50"
+                                    />
+                                    <Keyboard keys={[String(index + 1)]} />
+                                </a>
+                            </li>
+                        ))
+                    }
+                </ul>
+            </div>
+            <div>
+                <span
+                    class="inline-block animate-fade-in-bottom pb-2 text-muted"
+                    style="--amount: 1rem">Socials</span
+                >
+                <ul class="flex gap-4 max-sm:flex-col max-sm:gap-2">
+                    {
+                        socialPages.map(({ href, title, target }, index) => (
+                            <li>
+                                <a
+                                    {href}
+                                    {target}
+                                    class="inline-block animate-fade-in-bottom font-medium transition-all hover:font-[650] focus-visible:font-[650]"
+                                    style={`--delay: ${index * 0.05}s; --amount: 1rem`}
+                                    set:text={title}
+                                />
+                            </li>
+                        ))
+                    }
+                </ul>
+            </div>
+        </nav>
+        {/* the visible button is outside of the dialog, where a screen reader does not get to */}
+        <button
+            {...dialog.closeTrigger()}
+            class="sr-only focus-visible:not-sr-only focus-visible:absolute focus-visible:bottom-4 focus-visible:left-8 lg:focus-visible:left-4"
+        >
+            Close menu
+        </button>
+    </div>
+</div>
+
+<script>
+    import '@/scripts/navigation';
+</script>

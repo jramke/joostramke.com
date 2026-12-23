@@ -1,0 +1,20 @@
+---
+import Layout from '@/layouts/Layout.astro';
+import { emailAddress, pages } from '@/lib/site';
+---
+
+<Layout title="Imprint">
+    <section>
+        <div class="content-grid prose">
+            <h1>Imprint</h1>
+            <p>Information in accordance with &sect;5 of TMG</p>
+            <p>
+                Joost Ramke<br />
+                Am Rohrbruch<br />
+                38108 Braunschweig<br />
+                <span>Email: </span>
+                <a href={pages.email.href}>{emailAddress}</a>
+            </p>
+        </div>
+    </section>
+</Layout>

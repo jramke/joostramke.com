@@ -4,10 +4,11 @@ import { maskPath } from '@/lib/mask';
 import { quadOut } from '@/lib/timing';
 
 const EDGE = 100;
+/** How far down the pointer holds the edge. */
+const REACH = 200;
 
 const root = document.querySelector<HTMLElement>('[data-elastic]')!;
 const footer = root.firstElementChild as HTMLElement;
-const area = root.querySelector<HTMLElement>('[data-elastic-area]')!;
 
 let width = 0;
 let height = 0;
@@ -28,14 +29,21 @@ new ResizeObserver(() => {
 }).observe(footer);
 
 if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
-    area.addEventListener('mousemove', ({ offsetX, offsetY }) => {
-        const side = Math.sign(offsetY - EDGE);
-        if (lastSide && lastSide !== side) isStuck = true;
-        lastSide = side;
-        if (isStuck) animate(path, { d: edge(offsetX, offsetY) }, { duration: 0.1, ease: quadOut });
-    });
-    area.addEventListener('mouseleave', () => {
+    const release = () => {
+        if (!isStuck) return;
         isStuck = false;
         animate(path, { d: edge() }, { type: 'spring', stiffness: 640, damping: 7 });
+    };
+    // on the footer and not on a layer over it, which would keep the pointer from its text
+    root.addEventListener('mousemove', ({ clientX, clientY }) => {
+        const { left, top } = root.getBoundingClientRect();
+        const x = clientX - left;
+        const y = clientY - top;
+        if (y > REACH) return release();
+        const side = Math.sign(y - EDGE);
+        if (lastSide && lastSide !== side) isStuck = true;
+        lastSide = side;
+        if (isStuck) animate(path, { d: edge(x, y) }, { duration: 0.1, ease: quadOut });
     });
+    root.addEventListener('mouseleave', release);
 }

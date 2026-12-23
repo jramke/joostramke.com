@@ -1,18 +1,29 @@
 ---
-import type { Page } from '@/lib/site';
+import EmailLink from '@/components/EmailLink/EmailLink.astro';
+import { pages, type Page } from '@/lib/site';
 
 type Props = Page & { class?: string };
 
 const { href, title, target, class: className } = Astro.props;
+const classes = ['weight-grow-[500] text-background/65 transition-all', className];
 ---
 
-<a
-    {href}
-    {target}
-    data-text={title}
-    class:list={[
-        'weight-grow-[500] text-background/65 transition-all hover:text-background focus-visible:text-background',
-        className,
-    ]}
-    ><span>{title}</span></a
->
+{href === pages.email.href ? (
+    <EmailLink
+        {title}
+        class:list={[
+            classes,
+            '[--weight-grow-icon:19px] *:hover:text-background *:focus-visible:text-background',
+        ]}
+        linkClass="block transition-colors"
+    />
+) : (
+    <a
+        {href}
+        {target}
+        data-text={title}
+        class:list={[classes, 'hover:text-background focus-visible:text-background']}
+    >
+        <span>{title}</span>
+    </a>
+)}

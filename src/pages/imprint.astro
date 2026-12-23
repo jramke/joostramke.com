@@ -1,6 +1,7 @@
 ---
+import EmailLink from '@/components/EmailLink/EmailLink.astro';
 import Layout from '@/layouts/Layout.astro';
-import { emailAddress, pages } from '@/lib/site';
+import { emailAddress } from '@/lib/site';
 ---
 
 <Layout title="Imprint">
@@ -13,7 +14,7 @@ import { emailAddress, pages } from '@/lib/site';
                 Am Rohrbruch<br />
                 38108 Braunschweig<br />
                 <span>Email: </span>
-                <a href={pages.email.href}>{emailAddress}</a>
+                <EmailLink title={emailAddress} />
             </p>
         </div>
     </section>

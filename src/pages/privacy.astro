@@ -1,6 +1,7 @@
 ---
+import EmailLink from '@/components/EmailLink/EmailLink.astro';
 import Layout from '@/layouts/Layout.astro';
-import { emailAddress, pages } from '@/lib/site';
+import { emailAddress } from '@/lib/site';
 ---
 
 <Layout title="Privacy Policy">
@@ -105,7 +106,7 @@ import { emailAddress, pages } from '@/lib/site';
                 38108 Braunschweig
             </p>
 
-            <p>E-Mail: <a href={pages.email.href}>{emailAddress}</a></p>
+            <p>E-Mail: <EmailLink title={emailAddress} /></p>
             <p>
                 Responsible body is the natural or legal person who, alone or together with others,
                 is responsible for the purposes and means of processing personal data (e.g. names,

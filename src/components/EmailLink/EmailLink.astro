@@ -1,0 +1,56 @@
+---
+// A link to the email address with a button that copies it.
+import { Clipboard } from 'html-primitives/clipboard';
+import Icon from '@/components/ui/Icon/Icon.astro';
+import { emailAddress, pages } from '@/lib/site';
+
+interface Props {
+    title: string;
+    /** Of the box around the link and the button. */
+    class?: string;
+    linkClass?: string;
+    style?: string;
+}
+
+const { title, class: className, linkClass = 'text-link', style } = Astro.props;
+const clipboard = Clipboard.ssr(Astro.locals.collector, {
+    defaultValue: emailAddress,
+    timeout: 2000,
+});
+const icon =
+    'col-start-1 row-start-1 size-[13px] transition-[opacity,scale,filter] duration-200 ease-out-cubic motion-reduce:transition-none';
+---
+
+<span
+    {...clipboard.root()}
+    data-text={title}
+    class={className ?? 'inline-flex items-baseline'}
+    {style}
+    ><a href={pages.email.href} class={linkClass}>{title}</a
+    ><button
+        {...clipboard.trigger()}
+        class="group/copy relative top-[1.5px] mr-[2px] ml-1 grid transition-[color,scale] spring-bounce-40 spring-duration-300 hover:motion-safe:scale-110 after:absolute after:-inset-y-1.5 after:-right-2 after:-left-1"
+    >
+        <Icon
+            name="copy"
+            stroke-width="2.4"
+            class:list={[
+                icon,
+                'group-data-copied/copy:scale-75 group-data-copied/copy:opacity-0 group-data-copied/copy:blur-[1px]',
+            ]}
+        /><Icon
+            name="circle-check"
+            stroke-width="2.4"
+            class:list={[
+                icon,
+                'scale-75 opacity-0 blur-[1px] group-data-copied/copy:scale-100 group-data-copied/copy:opacity-100 group-data-copied/copy:blur-none',
+            ]}
+        /></button
+></span>
+
+<script>
+    import { mountAll } from 'html-primitives';
+    import { Clipboard } from 'html-primitives/clipboard';
+
+    mountAll('clipboard', ({ props }) => new Clipboard(props).init());
+</script>

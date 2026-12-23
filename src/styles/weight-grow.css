@@ -3,7 +3,8 @@
 
    <a class="weight-grow-[600] transition-all" data-text="About"><span>About</span></a>
 
-   An `::after` icon stays next to the text and moves with it. `--weight-grow-icon` is its width. */
+   An icon, `::after` or a second child, stays next to the text and moves with it. `--weight-grow-icon`
+   is its width. */
 @utility weight-grow-* {
     display: inline-grid;
     min-width: max-content; /* a flex row would take the room away */
@@ -16,6 +17,7 @@
     & > * {
         grid-area: 1 / 2;
     }
+    & > :nth-child(2),
     &::after {
         grid-area: 1 / 3;
     }
@@ -31,11 +33,12 @@
     }
 
     @media (hover: hover) {
-        &:is(:hover, .group:hover *) {
+        /* an icon that does something else than the text doesn't count */
+        &:is(:hover, .group:hover *):not(:has(> :nth-child(2):hover)) {
             font-weight: --value([integer]);
         }
     }
-    &:is(:focus-visible, .group:focus-visible *) {
+    &:is(:focus-visible, :has(> :first-child:focus-visible), .group:focus-visible *) {
         font-weight: --value([integer]);
     }
 }

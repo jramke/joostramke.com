@@ -1,6 +1,7 @@
 ---
 import { Dialog } from 'html-primitives/dialog';
-import { offcanvasPages, socialPages } from '@/lib/site';
+import EmailLink from '@/components/EmailLink/EmailLink.astro';
+import { offcanvasPages, pages, socialPages } from '@/lib/site';
 import Keyboard from '@/components/ui/Keyboard/Keyboard.astro';
 
 const dialog = Dialog.ssr(
@@ -98,19 +99,27 @@ const dialog = Dialog.ssr(
                     >Socials</span
                 >
                 <ul class="flex gap-4 max-sm:flex-col max-sm:gap-2">
-                    {socialPages.map(({ href, title, target }, index) => (
-                        <li>
-                            <a
-                                {href}
-                                {target}
-                                data-text={title}
-                                class="animate-fade-in-bottom weight-grow-[650] font-medium transition-all sm:weight-grow-center"
-                                style={`--delay: ${index * 0.05}s; --amount: 1rem`}
-                            >
-                                <span>{title}</span>
-                            </a>
-                        </li>
-                    ))}
+                    {socialPages.map(({ href, title, target }, index) => {
+                        const classes =
+                            'animate-fade-in-bottom weight-grow-[650] font-medium transition-all sm:weight-grow-center';
+                        const style = `--delay: ${index * 0.05}s; --amount: 1rem`;
+                        return (
+                            <li>
+                                {href === pages.email.href ? (
+                                    <EmailLink
+                                        {title}
+                                        {style}
+                                        class={`${classes} [--weight-grow-icon:19px]`}
+                                        linkClass="block"
+                                    />
+                                ) : (
+                                    <a {href} {target} data-text={title} class={classes} {style}>
+                                        <span>{title}</span>
+                                    </a>
+                                )}
+                            </li>
+                        );
+                    })}
                 </ul>
             </div>
         </nav>

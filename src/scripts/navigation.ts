@@ -1,12 +1,13 @@
-// The menu: a Dialog, its panel opened and closed by GSAP. It lives in the layout and stays over
-// client-side navigations.
+// The menu: a Dialog whose panel Motion moves. It lives in the layout and stays over client-side
+// navigations.
 import { createHotkeyStore } from '@zag-js/hotkeys';
-import { gsap } from 'gsap';
 import { mount } from 'html-primitives';
 import { Dialog } from 'html-primitives/dialog';
+import { animate, mix, motionValue, styleEffect } from 'motion';
+import { expoOut } from './timing';
 
-const CURVED_IN = 'M 1 0 C -0.333 0.25 -0.333 0.75 1 1 L 1 1 L 1 0 Z';
-const CURVED_OUT = 'M 0 0 C 1.333 0.25 1.333 0.75 0 1 L 1 1 L 1 0 Z';
+const FLAT = 'M 0 0 C 0 0.25 0 0.75 0 1 L 1 1 L 1 0 Z';
+const CURVED = 'M 0 0 C 1.333 0.25 1.333 0.75 0 1 L 1 1 L 1 0 Z';
 
 // The panel is in view until its closing animation is over, so `hidden` is set here.
 const NavDialog = Dialog.withParts({
@@ -14,68 +15,53 @@ const NavDialog = Dialog.withParts({
 });
 
 let isOpen = false;
-let isAnimating = false;
-// asked to close while it still opens
-let closeNext = false;
 
 const dialog = mount('dialog', 'nav', ({ props, part }) =>
     new NavDialog({
         ...props,
         id: props.id,
-        open: false,
         initialFocusEl: () => part('content'),
-        onOpenChange: ({ open }) => (open ? show() : hide()),
+        onOpenChange({ open }) {
+            isOpen = open;
+            updateToggle();
+            if (open) slideIn();
+            else void slideOut();
+        },
     }).init()
 )!;
 const panel = dialog.part('content')!;
 const toggleButton = dialog.part('trigger')!;
-const openEdge = document.querySelector('#offcanvas-mask-open path');
-const closeEdge = document.querySelector('#offcanvas-mask-close path');
-const flat = closeEdge!.getAttribute('d')!;
 
-function show() {
-    if (isAnimating) return;
-    isAnimating = true;
-    setOpen(true);
+/** How far the panel is out of view, in percent of its width. */
+const x = motionValue(100);
+/** How far its edge caves in, 0 to 1. */
+const bend = motionValue(0);
+styleEffect(panel, { '--x': x });
+const closeEdge = document.querySelector('#offcanvas-mask-close path')!;
+const curve = mix(FLAT, CURVED);
+bend.on('change', amount => closeEdge.setAttribute('d', curve(amount)));
+
+function slideIn() {
     panel.hidden = false;
-
-    gsap.set(openEdge, { attr: { d: CURVED_IN } });
-    gsap.to(panel, { duration: 1.5, ease: 'elastic.out(0.6,0.7)', '--open-width': '0px' });
-    gsap.to(panel, {
-        duration: 1.2,
-        ease: 'elastic.out(0.6,0.7)',
-        '--x': 0,
-        onComplete() {
-            isAnimating = false;
-            if (closeNext) hide();
-        },
-    });
+    const spring = { type: 'spring', stiffness: 53, damping: 11.5 } as const;
+    // from the start it is as fast as an elastic ease
+    const velocity = x.get() === 100 ? -580 : x.getVelocity();
+    animate(x, 0, { ...spring, velocity });
+    animate(bend, 0, spring);
+    animate(panel, { '--close-width': '100px' }, spring);
+    animate(panel, { '--open-width': '0px' }, { type: 'spring', stiffness: 75, damping: 13.5 });
 }
 
-function hide() {
-    closeNext = isAnimating && isOpen;
-    if (isAnimating) return;
-    isAnimating = true;
-    setOpen(false);
+async function slideOut() {
+    animate(bend, 1, { duration: 1.05, ease: expoOut });
+    animate(panel, { '--close-width': '0px' }, { duration: 0.3, delay: 0.2, ease: expoOut });
+    await animate(x, 100, { duration: 0.85, ease: expoOut });
+    // it opened again on its way out
+    if (isOpen) return;
 
-    gsap.killTweensOf(panel);
-    gsap.timeline({
-        onComplete() {
-            isAnimating = false;
-            panel.hidden = true;
-            gsap.set(closeEdge, { attr: { d: flat } });
-            gsap.set(panel, { clearProps: '--x,--open-width,--close-width' });
-        },
-    })
-        .to(closeEdge, { duration: 1.05, ease: 'elastic.out(1,10)', attr: { d: CURVED_OUT } })
-        .to(panel, { duration: 0.85, ease: 'elastic.out(.5,15)', '--x': 100 }, 0)
-        .to(panel, { duration: 0.3, ease: 'elastic.out(0.1,5)', '--close-width': '0px' }, 0.2);
-}
-
-function setOpen(open: boolean) {
-    isOpen = open;
-    dialog.updateProps({ open });
-    updateToggle();
+    panel.hidden = true;
+    animate(panel, { '--open-width': '100px', '--close-width': '100px' }, { duration: 0 });
+    bend.jump(0);
 }
 
 // On small screens the button is always there, on others it replaces the links once they are gone.
@@ -88,7 +74,7 @@ small.addEventListener('change', updateToggle);
 addEventListener('scroll', updateToggle, { passive: true });
 
 panel.addEventListener('click', event => {
-    if ((event.target as Element).closest('a')) hide();
+    if ((event.target as Element).closest('a')) dialog.api.setOpen(false);
 });
 
 // Not `mod`: cmd + m would minimize the browser on a mac.

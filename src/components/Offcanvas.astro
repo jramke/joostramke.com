@@ -8,7 +8,6 @@ const dialog = Dialog.ssr(
     { id: 'nav', 'aria-label': 'Navigation' },
     { autoMount: false }
 );
-const flat = 'M 0 0 C 0 0.25 0 0.75 0 1 L 1 1 L 1 0 Z';
 ---
 
 <div class="fixed top-8 right-8 z-[52] lg:top-10 lg:right-10">
@@ -35,14 +34,14 @@ const flat = 'M 0 0 C 0 0.25 0 0.75 0 1 L 1 1 L 1 0 Z';
 >
 </div>
 
-{/* The curved edge of the panel, morphed by scripts/navigation.ts */}
+{/* The curved edge of the panel, the one it closes with is morphed by scripts/navigation.ts */}
 <svg height="0" width="0" class="absolute">
     <defs>
         <clipPath id="offcanvas-mask-open" clipPathUnits="objectBoundingBox">
-            <path d={flat}></path>
+            <path d="M 1 0 C -0.333 0.25 -0.333 0.75 1 1 L 1 1 L 1 0 Z"></path>
         </clipPath>
         <clipPath id="offcanvas-mask-close" clipPathUnits="objectBoundingBox">
-            <path d={flat}></path>
+            <path d="M 0 0 C 0 0.25 0 0.75 0 1 L 1 1 L 1 0 Z"></path>
         </clipPath>
     </defs>
 </svg>

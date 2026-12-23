@@ -1,0 +1,110 @@
+---
+// The slot is the text in the middle of the photos.
+import type { CollectionEntry } from 'astro:content';
+import { Dialog } from 'html-primitives/dialog';
+import Image from '@/components/ui/Image/Image.astro';
+import { PhotoGrid } from './photo-grid';
+
+interface Props {
+    photos: CollectionEntry<'gallery'>[];
+}
+
+const gridAreas = [
+    '17 / 32 / 32 / 38',
+    '13 / 11 / 23 / 19',
+    '28 / 15 / 42 / 20',
+    '10 / 1 / 26 / 7',
+    '1 / 21 / 10 / 25',
+    '1 / 36 / 14 / 42',
+    '20 / 46 / 28 / 50',
+    '35 / 3 / 45 / 7',
+    '40 / 26 / 50 / 32',
+    '37 / 39 / 48 / 42',
+];
+
+const { collector } = Astro.locals;
+const grid = PhotoGrid.ssr(collector, { id: 'photos' });
+const dialog = Dialog.ssr(collector, { id: 'lightbox', 'aria-label': 'Photo' });
+---
+
+<div
+    {...grid.root()}
+    class="top-0 left-0 z-[6] flex items-center justify-center overflow-hidden lg:fixed lg:h-screen lg:w-full"
+>
+    <div
+        class="flex-col items-center justify-center max-lg:mx-auto max-lg:w-full max-lg:px-8 sm:max-lg:max-w-[640px] md:max-lg:max-w-[768px] reading:max-lg:max-w-[787px] lg:flex lg:size-full"
+    >
+        <slot />
+        <div
+            {...grid.plane()}
+            class="grid gap-8 opacity-0 max-lg:transform-none! lg:absolute lg:top-1/2 lg:left-1/2 lg:size-[150%] lg:-translate-1/2 lg:grid-cols-[repeat(50,2%)] lg:grid-rows-[repeat(50,2%)] lg:gap-0 lg:p-[60px]"
+        >
+            {
+                Astro.props.photos.map(({ data }, index) => {
+                    const value = String(index + 1);
+                    return (
+                        <button
+                            {...dialog.trigger({ value })}
+                            {...grid.item({ value })}
+                            aria-label={`Open photo ${value}`}
+                            class="relative flex cursor-zoom-in items-center justify-center max-lg:[grid-area:auto]! max-lg:transform-none!"
+                            style={`grid-area: ${gridAreas[index]}`}
+                        >
+                            <div {...grid.photo({ value })}>
+                                <Image
+                                    src={data.image}
+                                    alt=""
+                                    sizes="(min-width: 64rem) 50vw, 100vw"
+                                    loading="eager"
+                                    class="max-lg:[clip-path:none]!"
+                                />
+                            </div>
+                        </button>
+                    );
+                })
+            }
+        </div>
+    </div>
+</div>
+
+<div
+    {...dialog.backdrop()}
+    class="fixed inset-0 z-50 bg-black/50 backdrop-blur-xs transition-all transition-discrete duration-300 data-[state=closed]:opacity-0 data-[state=closed]:delay-250 starting:data-[state=open]:opacity-0"
+>
+</div>
+<div
+    {...dialog.content()}
+    {...grid.lightbox()}
+    class="fixed inset-0 z-50 flex items-center justify-center px-8 outline-none [&_[data-photo-grid-photo]]:flex [&_[data-photo-grid-photo]]:h-[80%] [&_[data-photo-grid-photo]]:cursor-zoom-out [&_img]:h-full [&_img]:w-auto [&_img]:object-contain"
+>
+    {/* a click anywhere closes too, this one is for the keyboard and screen readers */}
+    <button
+        {...dialog.closeTrigger()}
+        class="sr-only rounded-lg bg-background px-2 py-1 font-medium focus-visible:not-sr-only focus-visible:absolute focus-visible:bottom-4 focus-visible:left-4"
+    >
+        Close photo
+    </button>
+</div>
+
+<script>
+    import { getInstance, mergeProps, mountAll } from 'html-primitives';
+    import { Dialog } from 'html-primitives/dialog';
+    import { PhotoGrid } from './photo-grid';
+
+    const Lightbox = Dialog.withParts({
+        // the photo grid hides it, once the photo is back
+        content: (props, { api }) =>
+            mergeProps({ ...props, hidden: undefined }, { onClick: () => api.setOpen(false) }),
+    });
+
+    mountAll('photoGrid', ({ props }) => new PhotoGrid(props).init());
+    // the only dialog that mounts on its own, the menu does not
+    mountAll('dialog', ({ props, part }) => {
+        const dialog = new Lightbox({ ...props, initialFocusEl: () => part('content') }).init();
+        dialog.machine.subscribe(() => {
+            const { open, triggerValue } = dialog.api;
+            getInstance<PhotoGrid>('photoGrid', 'photos')?.api.setValue(open ? triggerValue : null);
+        });
+        return dialog;
+    });
+</script>

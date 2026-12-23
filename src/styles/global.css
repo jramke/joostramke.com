@@ -36,7 +36,7 @@
     --color-secondary: hsl(20 8% 30%);
 
     /* where the reading column of the content grid hits its full width */
-    --breakpoint-reading: 49.1875rem; /* 787px, rem so that it sorts with the default ones */
+    --breakpoint-reading: 46.125rem; /* 738px, rem so that it sorts with the default ones */
     /* below it the menu button replaces the links, see components/Offcanvas/offcanvas.ts */
     --breakpoint-nav: 38.9375rem; /* 623px */
 
@@ -50,12 +50,10 @@
         0% {
             opacity: 0;
             transform: translateY(var(--amount, max(2.5rem, 100%))) scaleY(2);
-            filter: blur(2px);
         }
         100% {
             opacity: 1;
             transform: translateY(0) scaleY(1);
-            filter: blur(0);
         }
     }
     @keyframes fade-in-left {
@@ -63,7 +61,6 @@
             opacity: 0;
             transform-origin: left;
             transform: translateX(var(--amount, max(1.5rem, 100%))) scaleX(2);
-            filter: blur(2px);
         }
         99.9% {
             transform-origin: left;
@@ -72,7 +69,6 @@
             opacity: 1;
             transform-origin: initial;
             transform: translateX(0) scaleX(1);
-            filter: blur(0);
         }
     }
 }
@@ -83,6 +79,18 @@
     --animate-fade-in-bottom: fade-in-bottom 0.6s var(--delay, 0s) cubic-bezier(0.4, 0, 0, 1)
         forwards;
     --animate-fade-in-left: fade-in-left 0.6s var(--delay, 0s) cubic-bezier(0.4, 0, 0, 1) forwards;
+}
+
+/* Keeps room for the weight the text gets on hover: a hidden copy of it, `data-text`, is as wide. */
+@utility reserve-weight-* {
+    display: inline-grid;
+
+    &::after {
+        height: 0;
+        visibility: hidden;
+        content: attr(data-text);
+        font-weight: --value([integer]);
+    }
 }
 
 @layer base {
@@ -97,10 +105,6 @@
             rgb(255 255 255 / 0.075) 80.2%, rgb(255 255 255 / 0.042) 86.1%,
             rgb(255 255 255 / 0.021) 91%, rgb(255 255 255 / 0.008) 95.2%,
             rgb(255 255 255 / 0.002) 98.2%, rgb(255 255 255 / 0) 100%;
-    }
-
-    html {
-        font-size: 17px;
     }
 
     body {

@@ -12,7 +12,7 @@ type Props = Omit<HTMLAttributes<'img'>, 'src' | 'alt' | 'width' | 'height'> & {
 };
 
 // the default is the breakout column of the content grid
-const { figure = true, sizes = '(min-width: 1055px) 987px, 100vw', ...attributes } = Astro.props;
+const { figure = true, sizes = '(min-width: 969px) 905px, 100vw', ...attributes } = Astro.props;
 const widths = [480, 960, 1920].filter(width => width < attributes.src.width);
 if (widths.length < 3) widths.push(attributes.src.width);
 const Wrapper = figure ? 'figure' : Fragment;

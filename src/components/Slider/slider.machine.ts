@@ -38,7 +38,7 @@ const MAX_SPEED = 40;
 /** The same for a glide, which starts at its highest speed. */
 const MAX_GLIDE_SPEED = 100;
 /** How much smaller they are at that speed. */
-const SHRINK = 0.24;
+const SHRINK = 0.16;
 
 const parts = createAnatomy('slider', ['root', 'list', 'prevTrigger', 'nextTrigger']).build();
 

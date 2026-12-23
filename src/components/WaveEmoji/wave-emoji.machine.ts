@@ -3,7 +3,7 @@ import { createAnatomy } from '@zag-js/anatomy';
 import { createMachine, type EventObject, type Scope, type Service } from '@zag-js/core';
 import type { normalizeProps } from 'html-primitives';
 import { animate } from 'motion';
-import { quadOut, trailing } from '@/lib/timing';
+import { quadOut } from '@/lib/timing';
 
 const parts = createAnatomy('waveEmoji', ['root']).build();
 
@@ -47,7 +47,7 @@ export const machine = createMachine<WaveEmojiSchema>({
                     animate(
                         emoji,
                         { rotate: (fromCenter * 180) / Math.PI },
-                        { type: 'spring', ...trailing }
+                        { type: 'spring', stiffness: 400, damping: 32 }
                     );
                 };
                 addEventListener('mousemove', lean);

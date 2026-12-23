@@ -15,7 +15,7 @@ const slider = Slider.ssr(Astro.locals.collector, {});
 
 <div
     {...slider.root()}
-    class="-mt-(--slide-gap) overflow-hidden transition-[opacity,filter,translate] duration-350 [--slide-gap:1.5rem] [--slide-size:15rem] data-loading:translate-y-8 data-loading:opacity-0 data-loading:blur-lg md:[--slide-size:25rem] min-[137.5rem]:[--slide-size:28rem]"
+    class="-mt-(--slide-gap) overflow-hidden transition-[opacity,translate] duration-350 [--slide-gap:1.5rem] [--slide-size:15rem] data-loading:translate-y-8 data-loading:opacity-0 md:[--slide-size:25rem] min-[137.5rem]:[--slide-size:28rem]"
 >
     <div class="group relative mt-[calc(var(--slide-gap)/2)]">
         {/* the padding makes room for the titles and focus rings, which stick out of the slides */}

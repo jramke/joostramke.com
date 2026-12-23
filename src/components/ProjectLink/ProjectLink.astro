@@ -14,7 +14,8 @@ const link = ProjectLink.ssr(Astro.locals.collector, {});
 <a {...link.root()} href={`/projects/${id}`} class="group relative block py-3 text-foreground">
     <div class="flex items-center justify-between gap-4">
         <h2
-            class="font-medium whitespace-nowrap transition-[padding,margin,font-weight] spring-bounce-40 spring-duration-300 group-hover:z-[2] group-hover:font-[600] group-hover:mix-blend-difference group-hover:invert group-focus-visible:font-[600] group-hover:motion-safe:-ml-1.5 group-focus-visible:motion-safe:-ml-1.5"
+            data-text={data.title}
+            class="reserve-weight-[600] font-medium whitespace-nowrap transition-[padding,margin,font-weight] spring-bounce-40 spring-duration-300 group-hover:z-[2] group-hover:font-[600] group-hover:mix-blend-difference group-hover:invert group-focus-visible:font-[600] group-hover:motion-safe:-ml-1.5 group-focus-visible:motion-safe:-ml-1.5"
         >
             {data.title}
         </h2>

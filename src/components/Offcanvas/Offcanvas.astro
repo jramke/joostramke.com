@@ -80,7 +80,8 @@ const dialog = Dialog.ssr(
                                 style={`--delay: ${index * 0.02}s; --amount: 3rem`}
                             >
                                 <span
-                                    class="font-medium transition-all group-hover:font-[600] group-focus-visible:font-[600]"
+                                    data-text={title}
+                                    class="reserve-weight-[600] font-medium transition-all group-hover:font-[600] group-focus-visible:font-[600]"
                                 >
                                     {title}
                                 </span>
@@ -108,8 +109,9 @@ const dialog = Dialog.ssr(
                                 {target}
                                 class="inline-block animate-fade-in-bottom font-medium transition-all hover:font-[650] focus-visible:font-[650]"
                                 style={`--delay: ${index * 0.05}s; --amount: 1rem`}
-                                set:text={title}
-                            />
+                            >
+                                <span class="reserve-weight-[650]" data-text={title}>{title}</span>
+                            </a>
                         </li>
                     ))}
                 </ul>

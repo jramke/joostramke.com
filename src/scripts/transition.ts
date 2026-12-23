@@ -1,12 +1,9 @@
 // Client-side navigation: only <main> is swapped, the layout around it keeps its state. The old page
 // blurs out, the new one in, and the thumbnail of a project flies to its page.
-import { gsap } from 'gsap';
 import { swapFunctions } from 'astro:transitions/client';
-import { bendBetween, boundsOf, Flip, smoothIn } from './flip';
-import { bentRect, maskPath, type Bend } from './mask';
-
-const DURATION = 0.8;
-const STRAIGHT: Bend = { left: 0, bottom: 0, right: 0, top: 0 };
+import { animate } from 'motion';
+import { bendBetween, bendInFlight, bentRect, maskPath, STRAIGHT } from './mask';
+import { flight } from './timing';
 
 const shown = { opacity: 1, filter: 'blur(0)' };
 const blurred = { opacity: 0, filter: 'blur(6px)' };
@@ -47,7 +44,7 @@ document.addEventListener('astro:before-swap', event => {
 
 document.addEventListener('astro:after-swap', () => {
     getMain().animate([blurred, shown], { duration: 275, easing });
-    landThumbnail();
+    void landThumbnail();
 });
 
 /** Puts a copy of the thumbnail over it, outside of <main>. */
@@ -60,48 +57,44 @@ function liftThumbnail(slug: string) {
     if (!thumbnail) return;
 
     // a plain element: a copied <hover-image> would follow the pointer and hide itself
-    const inner = document.createElement('div');
-    inner.style.cssText = thumbnail.style.cssText;
-    inner.append(...[...thumbnail.childNodes].map(node => node.cloneNode(true)));
     clone = document.createElement('div');
-    clone.className = 'flip-clone';
-    clone.setAttribute('data-flip-id', thumbnail.getAttribute('data-flip-id')!);
-    clone.append(inner);
-    Flip.fit(clone, thumbnail, { absolute: true });
-    gsap.set(inner, { x: 0, y: scrollY });
+    clone.className = 'flip-clone fixed';
+    clone.append(...[...thumbnail.childNodes].map(node => node.cloneNode(true)));
+    place(clone, thumbnail.getBoundingClientRect());
     document.body.append(clone);
-    gsap.set(thumbnail, { display: 'none' });
-    // the hover image is tilted by its movement
-    gsap.to(inner, { scale: 1, rotate: 0 });
+    thumbnail.style.display = 'none';
 }
 
 /** Moves the copy to where the new page has the thumbnail, bending its sides on the way. */
-function landThumbnail() {
+async function landThumbnail() {
     const flying = clone;
     clone = undefined;
     if (!flying) return;
     const target = document.querySelector('.flip-target');
     if (!target) return flying.remove();
 
-    // the new page starts at the top
-    gsap.set(flying.firstElementChild, { clearProps: 'all' });
     target.classList.add('targeting');
-    const state = Flip.getState(target);
+    const from = flying.getBoundingClientRect();
+    const to = target.getBoundingClientRect();
+    // from here on it scrolls with the new page
+    flying.classList.replace('fixed', 'absolute');
+    from.y += scrollY;
+    to.y += scrollY;
+    place(flying, from);
 
     const mask = maskPath('flip-mask', bentRect(0, STRAIGHT));
     flying.style.clipPath = 'url(#flip-mask)';
-    const bend = bendBetween(flying.getBoundingClientRect(), boundsOf(state));
-    gsap.to(mask, { attr: { d: bentRect(0.08, bend) } });
-    gsap.to(mask, { attr: { d: bentRect(0, STRAIGHT) }, delay: 0.1 });
+    bendInFlight(mask, { rest: 0, base: 0.08, bend: bendBetween(from, to), turn: 0.1 });
 
-    Flip.to(state, {
-        targets: flying,
-        duration: DURATION,
-        absolute: true,
-        ease: smoothIn,
-        onComplete() {
-            target.classList.remove('targeting');
-            flying.remove();
-        },
-    });
+    const { left, top, width, height } = to;
+    await animate(flying, { left, top, width, height }, flight);
+    target.classList.remove('targeting');
+    flying.remove();
+}
+
+function place({ style }: HTMLElement, { left, top, width, height }: DOMRect) {
+    style.left = `${left}px`;
+    style.top = `${top}px`;
+    style.width = `${width}px`;
+    style.height = `${height}px`;
 }

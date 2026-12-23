@@ -5,6 +5,7 @@ import { mount } from 'html-primitives';
 import { Dialog } from 'html-primitives/dialog';
 import { Select } from 'html-primitives/select';
 import { animate, mix, motionValue, styleEffect } from 'motion';
+import { TextMorph } from 'torph';
 import { expoOut } from '@/lib/timing';
 
 const FLAT = 'M 0 0 C 0 0.25 0 0.75 0 1 L 1 1 L 1 0 Z';
@@ -25,6 +26,8 @@ const dialog = mount('dialog', 'nav', ({ props, part }) =>
         onOpenChange({ open }) {
             isOpen = open;
             updateToggle();
+            toggleButton.ariaLabel = open ? 'Close menu' : 'Open menu';
+            toggleText.update(open ? 'close' : 'menu');
             if (open) slideIn();
             else void slideOut();
         },
@@ -32,6 +35,10 @@ const dialog = mount('dialog', 'nav', ({ props, part }) =>
 )!;
 const panel = dialog.part('content')!;
 const toggleButton = dialog.part('trigger')!;
+const toggleText = new TextMorph({
+    element: toggleButton.querySelector<HTMLElement>('[data-toggle-text]')!,
+});
+toggleText.update('menu');
 
 /** How far the panel is out of view, in percent of its width. */
 const x = motionValue(100);

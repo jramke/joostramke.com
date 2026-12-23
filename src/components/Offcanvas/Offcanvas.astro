@@ -16,12 +16,13 @@ const dialog = Dialog.ssr(
     <button
         {...dialog.trigger()}
         hidden
+        aria-label="Open menu"
         class="group pointer-events-auto mr-(--scrollbar-width,0px) rounded-md px-2 py-2 transition-[opacity,translate,scale,filter,display] duration-150 ease-out-cubic transition-discrete focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-current [&[hidden]]:-translate-y-2 [&[hidden]]:scale-95 [&[hidden]]:opacity-0 [&[hidden]]:blur-[5px] starting:-translate-y-2 starting:scale-95 starting:opacity-0 starting:blur-[5px]"
     >
-        <span class="group-aria-expanded:hidden"><span class="sr-only">Open </span>menu</span>
-        <span class="hidden group-aria-expanded:inline"
-            >close<span class="sr-only"> menu</span></span
-        >
+        {/* the wider one of its two texts keeps the room */}
+        <span data-text="menu" class="weight-grow weight-grow-end transition-[font-weight]">
+            <span data-toggle-text>menu</span>
+        </span>
     </button>
 </div>
 

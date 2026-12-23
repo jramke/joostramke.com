@@ -32,6 +32,9 @@ importers:
       motion:
         specifier: ^15.0.3
         version: 15.0.3
+      torph:
+        specifier: ^0.2.0
+        version: 0.2.0(svelte@5.20.2)
     devDependencies:
       '@astrojs/check':
         specifier: ^0.9.12
@@ -2169,6 +2172,23 @@ packages:
   to-regex-range@5.0.1:
     resolution: {integrity: sha512-65P7iz6X5yEr1cwcgvQxbbIw7Uk3gOy5dIdtZ4rDveLqhrdJP+Li/Hx6tyK0NEb+2GCyneCMJiGqrADCSNk8sQ==}
     engines: {node: '>=8.0'}
+
+  torph@0.2.0:
+    resolution: {integrity: sha512-SrSo3Af8U2RlrO9JXxWyYqGIDQshBTtRH6oeLI33HvUW24fNkEI5vnGvVPDkY2nJtL7noSA7P9G+n4mXrr18lQ==}
+    peerDependencies:
+      react: '>=18'
+      react-dom: '>=18'
+      svelte: '>=5'
+      vue: '>=3'
+    peerDependenciesMeta:
+      react:
+        optional: true
+      react-dom:
+        optional: true
+      svelte:
+        optional: true
+      vue:
+        optional: true
 
   trim-lines@3.0.1:
     resolution: {integrity: sha512-kRj8B+YHZCc9kQYdWfJB2/oUl9rA99qbowYYBtr4ui4mZyAQ2JpvVBd/6U2YloATfqBhBTSMhTpgBHtU0Mf3Rg==}
@@ -4897,6 +4917,10 @@ snapshots:
     dependencies:
       is-number: 7.0.0
     optional: true
+
+  torph@0.2.0(svelte@5.20.2):
+    optionalDependencies:
+      svelte: 5.20.2
 
   trim-lines@3.0.1: {}
 

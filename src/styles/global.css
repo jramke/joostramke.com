@@ -1,6 +1,7 @@
 /* first: its layer has to be below the utilities */
 @import '@blossom-carousel/core/style.css';
 @import 'tailwindcss';
+@import './page-ends.css';
 @plugin 'tailwindcss-spring';
 
 @font-face {
@@ -98,41 +99,13 @@
         --selection-blur-color: var(--color-foreground);
     }
 
-    /* What shows past the ends of the page: light above it, the color of the footer below. The page
-       itself is painted by `body::before`. */
-    html {
-        @apply bg-background;
-
-        &:has([data-elastic]:not([hidden])) {
-            /* behind the address bar of Safari on iOS, changes halfway, where the page covers it */
-            @supports (animation-timeline: scroll()) {
-                /* longhands: the build would put the timeline into the shorthand, which is invalid */
-                animation-name: overscroll;
-                animation-duration: auto;
-                animation-timing-function: steps(2, jump-none);
-                animation-fill-mode: both;
-                animation-timeline: scroll(root);
-            }
-
-            /* when the page bounces, stands still behind it */
-            &::after {
-                @apply fixed inset-0 -z-1;
-                content: '';
-                background: linear-gradient(
-                    var(--color-background) 50%,
-                    var(--color-foreground) 50%
-                );
-            }
-        }
+    /* the page ends with the footer, except for the gallery */
+    html:has([data-elastic]:not([hidden])) {
+        --page-end: var(--color-foreground);
     }
-    body {
-        @apply relative isolate text-foreground;
 
-        &::before {
-            /* a pixel short, or it shows as a line below the footer */
-            @apply absolute inset-x-0 top-0 bottom-px -z-20 bg-background;
-            content: '';
-        }
+    body {
+        @apply text-foreground;
     }
 
     h1,
@@ -303,11 +276,5 @@
         height: 100%;
         object-fit: cover;
         clip-path: none !important;
-    }
-}
-
-@keyframes overscroll {
-    100% {
-        background-color: var(--color-foreground);
     }
 }

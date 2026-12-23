@@ -1,0 +1,52 @@
+/* Colors what shows past the ends of the page, when it bounces and behind the address bar of Safari on
+   iOS. For <html>, both are the color of the page by default:
+
+   --page-start: above the page
+   --page-end: below it */
+@utility page-ends {
+    background-color: var(--page-start, var(--color-background));
+
+    /* Behind the address bar only the color of <html> shows. It changes halfway, where the page covers
+       it. */
+    @supports (animation-timeline: scroll()) {
+        /* longhands: the build would put the timeline into the shorthand, which is invalid */
+        animation-name: page-ends;
+        animation-duration: auto;
+        animation-timing-function: steps(2, jump-none);
+        animation-fill-mode: both;
+        animation-timeline: scroll(root);
+    }
+
+    /* when the page bounces, stands still behind it */
+    &::after {
+        position: fixed;
+        inset: 0;
+        z-index: -1;
+        content: '';
+        background: linear-gradient(
+            var(--page-start, var(--color-background)) 50%,
+            var(--page-end, var(--color-background)) 50%
+        );
+    }
+
+    /* The page itself. Not a background of the body, Safari would prefer it to the one of <html>. */
+    & > body {
+        position: relative;
+        isolation: isolate;
+
+        &::before {
+            position: absolute;
+            /* a pixel short, or it shows as a line below a dark footer */
+            inset: 0 0 1px;
+            z-index: -20;
+            content: '';
+            background: var(--color-background);
+        }
+    }
+}
+
+@keyframes page-ends {
+    100% {
+        background-color: var(--page-end, var(--color-background));
+    }
+}

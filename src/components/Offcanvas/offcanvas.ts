@@ -3,8 +3,9 @@
 import { createHotkeyStore } from '@zag-js/hotkeys';
 import { mount } from 'html-primitives';
 import { Dialog } from 'html-primitives/dialog';
+import { Select } from 'html-primitives/select';
 import { animate, mix, motionValue, styleEffect } from 'motion';
-import { expoOut } from './timing';
+import { expoOut } from '@/lib/timing';
 
 const FLAT = 'M 0 0 C 0 0.25 0 0.75 0 1 L 1 1 L 1 0 Z';
 const CURVED = 'M 0 0 C 1.333 0.25 1.333 0.75 0 1 L 1 1 L 1 0 Z';
@@ -77,9 +78,14 @@ panel.addEventListener('click', event => {
     if ((event.target as Element).closest('a')) dialog.api.setOpen(false);
 });
 
-// Not `mod`: cmd + m would minimize the browser on a mac.
-createHotkeyStore({ target: document }).register([
-    { id: 'menu', hotkey: 'Shift+M', action: () => dialog.api.setOpen(!isOpen) },
+const shortcuts = [
+    {
+        id: 'menu',
+        hotkey: 'M',
+        action: () => dialog.api.setOpen(!isOpen),
+        // once per press, also when the key is held
+        options: { requireReset: true },
+    },
     ...[...panel.querySelectorAll<HTMLElement>('[data-shortcut]')].map(link => ({
         id: link.getAttribute('href')!,
         hotkey: link.dataset.shortcut!,
@@ -89,7 +95,45 @@ createHotkeyStore({ target: document }).register([
             link.click();
         },
     })),
-]);
+];
+const hotkeys = createHotkeyStore({ target: document });
+
+function applyShortcutMode(mode: string) {
+    for (const { id } of shortcuts) hotkeys.unregister(id);
+    if (mode !== 'off') {
+        const prefix = mode === 'shift' ? 'Shift+' : '';
+        hotkeys.register(
+            shortcuts.map(shortcut => ({ ...shortcut, hotkey: prefix + shortcut.hotkey }))
+        );
+    }
+    for (const keyboard of document.querySelectorAll<HTMLElement>('[data-keyboard]')) {
+        keyboard.hidden = mode === 'off';
+        keyboard.querySelector<HTMLElement>('[data-keyboard-shift]')!.hidden = mode !== 'shift';
+    }
+}
+
+const STORAGE_KEY = 'shortcuts';
+let mode = 'single';
+// a browser can block the storage, then the choice lasts until the page is closed
+try {
+    const stored = localStorage.getItem(STORAGE_KEY);
+    if (stored === 'shift' || stored === 'off') mode = stored;
+} catch {}
+applyShortcutMode(mode);
+
+// the select in the footer
+mount('select', 'shortcuts', ({ props }) =>
+    new Select({
+        ...props,
+        defaultValue: [mode],
+        onValueChange({ value: [value] }) {
+            applyShortcutMode(value!);
+            try {
+                localStorage.setItem(STORAGE_KEY, value!);
+            } catch {}
+        },
+    }).init()
+);
 
 document.addEventListener('astro:after-swap', () => {
     for (const link of document.querySelectorAll('[data-nav-link]')) {

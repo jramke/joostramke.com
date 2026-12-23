@@ -14,6 +14,12 @@ importers:
       '@blossom-carousel/core':
         specifier: ^1.4.1
         version: 1.4.1
+      '@zag-js/anatomy':
+        specifier: 2.0.0-next.4
+        version: 2.0.0-next.4
+      '@zag-js/core':
+        specifier: 2.0.0-next.4
+        version: 2.0.0-next.4
       '@zag-js/hotkeys':
         specifier: 2.0.0-next.4
         version: 2.0.0-next.4
@@ -21,8 +27,8 @@ importers:
         specifier: ^7.5.3
         version: 7.5.3(@types/node@22.13.5)(jiti@2.7.0)(sass@1.85.0)(yaml@2.9.1)
       html-primitives:
-        specifier: 0.0.2
-        version: 0.0.2(@internationalized/date@3.7.0)
+        specifier: 0.0.4
+        version: 0.0.4(@internationalized/date@3.7.0)
       motion:
         specifier: ^15.0.3
         version: 15.0.3
@@ -1668,8 +1674,8 @@ packages:
   html-escaper@3.0.3:
     resolution: {integrity: sha512-RuMffC89BOWQoY0WKGpIhn5gX3iI54O6nRA0yC124NYVtzjmFWBIiFd8M0x+ZdX0P9R4lADg1mgP8C7PxGOWuQ==}
 
-  html-primitives@0.0.2:
-    resolution: {integrity: sha512-mnmTqEImMofI6rOoXAIFx2e/ygtpoJipHF1YRAXObopaj51feam2aWS1pgfsGMmQr/PhuOPDugPzQOIhVoWJnw==}
+  html-primitives@0.0.4:
+    resolution: {integrity: sha512-3eDBTgCPq0HNH2K04sNOT2RKsbZHIOSz1mGJp0e1TaDIwyYaf4nBy+gRpKGgkVmk2xhWaKaWyEM476sTLEQxEg==}
 
   html-void-elements@3.0.0:
     resolution: {integrity: sha512-bEqo66MRXsUGxWHV5IP0PUiAWwoEjba4VCzg0LjFJBpchPaTfyfCKTG6bc5F8ucKec3q5y6qOdGyYTSBEvhCrg==}
@@ -4314,7 +4320,7 @@ snapshots:
 
   html-escaper@3.0.3: {}
 
-  html-primitives@0.0.2(@internationalized/date@3.7.0):
+  html-primitives@0.0.4(@internationalized/date@3.7.0):
     dependencies:
       '@zag-js/accordion': 2.0.0-next.4
       '@zag-js/anatomy': 2.0.0-next.4

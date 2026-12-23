@@ -1,16 +1,14 @@
 ---
 import signature from '@/assets/signature.png';
+import Select from '@/components/ui/Select/Select.astro';
 import { footerPages, legalPages, socialPages } from '@/lib/site';
-import FooterLink from './FooterLink.astro';
+import Link from './Link.astro';
 ---
 
 <div class="relative z-[6]" data-elastic {...Astro.props}>
     {/* the top 100px are cut off: the edge of the footer bulges into them */}
     <div class="bg-foreground pt-[100px] font-[300] text-background [clip-path:inset(100px_0_0)]">
-        <footer
-            class="content-grid pt-20"
-            style="--selection-blur-color: var(--color-background)"
-        >
+        <footer class="content-grid pt-20" style="--selection-blur-color: var(--color-background)">
             <div class="breakout-lg">
                 <div class="grid grid-cols-2 gap-y-16 md:grid-cols-4">
                     <div class="col-span-2">
@@ -21,29 +19,39 @@ import FooterLink from './FooterLink.astro';
                             width="150"
                             class="mt-4 w-[150px] invert"
                         />
+                        {/* Speech input can press single keys by accident, WCAG 2.1.4 asks for a way to turn
+                            them off. Not at the bottom, the list needs room below to open over its trigger. */}
+                        <div class="mt-10 text-sm text-background/65">
+                            <Select
+                                id="shortcuts"
+                                label="Keyboard shortcuts"
+                                items={[
+                                    { value: 'single', label: 'Single key' },
+                                    { value: 'shift', label: 'With Shift' },
+                                    { value: 'off', label: 'Off' },
+                                ]}
+                                defaultValue="single"
+                            />
+                        </div>
                     </div>
                     <div>
                         <h2 class="mb-1 font-medium">Pages</h2>
                         <ul>
-                            {
-                                footerPages.map(page => (
-                                    <li>
-                                        <FooterLink {...page} />
-                                    </li>
-                                ))
-                            }
+                            {footerPages.map(page => (
+                                <li>
+                                    <Link {...page} />
+                                </li>
+                            ))}
                         </ul>
                     </div>
                     <div>
                         <h2 class="mb-1 font-medium">Socials</h2>
                         <ul>
-                            {
-                                socialPages.map(page => (
-                                    <li>
-                                        <FooterLink {...page} />
-                                    </li>
-                                ))
-                            }
+                            {socialPages.map(page => (
+                                <li>
+                                    <Link {...page} />
+                                </li>
+                            ))}
                         </ul>
                     </div>
                 </div>
@@ -55,7 +63,9 @@ import FooterLink from './FooterLink.astro';
                         Joost Ramke 2024
                     </span>
                     <div class="flex items-center gap-4">
-                        {legalPages.map(page => <FooterLink {...page} />)}
+                        {legalPages.map(page => (
+                            <Link {...page} />
+                        ))}
                     </div>
                 </div>
             </div>
@@ -65,5 +75,5 @@ import FooterLink from './FooterLink.astro';
 </div>
 
 <script>
-    import '@/scripts/elastic-edge';
+    import './elastic-edge';
 </script>

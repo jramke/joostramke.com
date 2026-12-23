@@ -1,7 +1,7 @@
 ---
 import { render } from 'astro:content';
-import Icon from '@/components/Icon.astro';
-import Image from '@/components/Image.astro';
+import Icon from '@/components/ui/Icon/Icon.astro';
+import Image from '@/components/ui/Image/Image.astro';
 import Layout from '@/layouts/Layout.astro';
 import { getProjects } from '@/lib/projects';
 
@@ -27,53 +27,37 @@ const facts = {
         <div class="content-grid">
             <h1 class="mb-8 font-semibold">{title}</h1>
             <dl class="grid gap-4 sm:grid-cols-3">
-                {
-                    Object.entries(facts).map(([name, value]) => (
-                        <div>
-                            <dt class="text-secondary">{name}</dt>
-                            <dd>{value}</dd>
-                        </div>
-                    ))
-                }
+                {Object.entries(facts).map(([name, value]) => (
+                    <div>
+                        <dt class="text-secondary">{name}</dt>
+                        <dd>{value}</dd>
+                    </div>
+                ))}
             </dl>
             <div>
-                {
-                    externalLink && (
-                        <a
-                            href={externalLink}
-                            class="text-link mt-8"
-                            data-no-external-icon
-                            target="_blank"
-                        >
-                            <Icon
-                                name="globe"
-                                class="inline-block size-[1rem] translate-y-[-2px]"
-                            />
-                            Visit live site
-                        </a>
-                    )
-                }
-                {
-                    externalLink && githubLink && (
-                        <span class="mx-2 text-sm text-secondary">or</span>
-                    )
-                }
-                {
-                    githubLink && (
-                        <a
-                            href={githubLink}
-                            class="text-link mt-8"
-                            data-no-external-icon
-                            target="_blank"
-                        >
-                            <Icon
-                                name="github"
-                                class="inline-block size-[1rem] translate-y-[-2px]"
-                            />
-                            View on Github
-                        </a>
-                    )
-                }
+                {externalLink && (
+                    <a
+                        href={externalLink}
+                        class="text-link mt-8"
+                        data-no-external-icon
+                        target="_blank"
+                    >
+                        <Icon name="globe" class="inline-block size-[1rem] translate-y-[-2px]" />
+                        Visit live site
+                    </a>
+                )}
+                {externalLink && githubLink && <span class="mx-2 text-sm text-secondary">or</span>}
+                {githubLink && (
+                    <a
+                        href={githubLink}
+                        class="text-link mt-8"
+                        data-no-external-icon
+                        target="_blank"
+                    >
+                        <Icon name="github" class="inline-block size-[1rem] translate-y-[-2px]" />
+                        View on Github
+                    </a>
+                )}
             </div>
             <div class="breakout mt-section-inner">
                 <Image

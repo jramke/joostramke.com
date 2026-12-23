@@ -37,7 +37,7 @@
 
     /* where the reading column of the content grid hits its full width */
     --breakpoint-reading: 49.1875rem; /* 787px, rem so that it sorts with the default ones */
-    /* below it the menu button replaces the links, see scripts/navigation.ts */
+    /* below it the menu button replaces the links, see components/Offcanvas/offcanvas.ts */
     --breakpoint-nav: 38.9375rem; /* 623px */
 
     --spacing-section: 7rem;
@@ -266,7 +266,7 @@
         opacity: 0;
     }
 
-    /* The thumbnail that flies from a list to the page of its project, see scripts/transition.ts. */
+    /* The thumbnail that flies from a list to the page of its project, see lib/transition.ts. */
     .flip-target.targeting {
         opacity: 0;
     }

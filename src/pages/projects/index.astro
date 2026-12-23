@@ -1,5 +1,5 @@
 ---
-import Image from '@/components/Image.astro';
+import ProjectLink from '@/components/ProjectLink/ProjectLink.astro';
 import Layout from '@/layouts/Layout.astro';
 import { getProjects } from '@/lib/projects';
 import { pages } from '@/lib/site';
@@ -14,55 +14,18 @@ const projects = await getProjects();
             <p>
                 A brief overview over my personal work and ideas i transformed into nice digital
                 experiences during the last years. You can also check out my
-                <a href={pages.cv.href} target={pages.cv.target}>{pages.cv.title}</a> for more information
-                about my professional work.
+                <a href={pages.cv.href} target={pages.cv.target}>{pages.cv.title}</a> for more
+                information about my professional work.
             </p>
             <div class="not-prose mt-section-inner">
                 <ul>
-                    {
-                        projects.map(({ id, data }) => (
-                            <li>
-                                <a
-                                    href={`/projects/${id}`}
-                                    class="group relative block py-3 text-foreground"
-                                >
-                                    <div class="flex items-center justify-between gap-4">
-                                        <h2 class="font-medium whitespace-nowrap transition-[padding,margin,font-weight] spring-bounce-40 spring-duration-300 group-hover:z-[2] group-hover:font-[600] group-hover:mix-blend-difference group-hover:invert group-focus-visible:font-[600] group-hover:motion-safe:-ml-1.5 group-focus-visible:motion-safe:-ml-1.5">
-                                            {data.title}
-                                        </h2>
-                                        <div
-                                            aria-hidden="true"
-                                            class="h-px w-full bg-border transition-colors group-hover:bg-foreground/50 group-focus-visible:bg-foreground/50"
-                                        />
-                                        <span class="inline-block text-sm text-secondary transition-[margin,padding] spring-bounce-40 spring-duration-300 group-hover:motion-safe:-mr-1.5 group-focus-visible:motion-safe:-mr-1.5">
-                                            {data.date.getUTCFullYear()}
-                                        </span>
-                                    </div>
-                                    <p class="text-sm text-secondary">{data.tags.join(', ')}</p>
-                                    <hover-image
-                                        aria-hidden="true"
-                                        data-flip-id={`thumbnail-${id}`}
-                                        class="pointer-events-none absolute top-0 left-0 z-1 block aspect-[0.9] w-[250px] opacity-0"
-                                    >
-                                        <Image
-                                            src={data.thumbnail}
-                                            alt=""
-                                            figure={false}
-                                            sizes="250px"
-                                            loading="eager"
-                                            class="size-full object-cover"
-                                        />
-                                    </hover-image>
-                                </a>
-                            </li>
-                        ))
-                    }
+                    {projects.map(project => (
+                        <li>
+                            <ProjectLink {project} />
+                        </li>
+                    ))}
                 </ul>
             </div>
         </div>
     </section>
-
-    <script>
-        import '@/scripts/hover-image';
-    </script>
 </Layout>

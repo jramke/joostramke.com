@@ -1,7 +1,7 @@
 ---
 import me from '@/assets/me.jpg';
-import Arrow from '@/components/Arrow.astro';
-import Image from '@/components/Image.astro';
+import Arrow from '@/components/ui/Arrow/Arrow.astro';
+import Image from '@/components/ui/Image/Image.astro';
 import Layout from '@/layouts/Layout.astro';
 import { pages } from '@/lib/site';
 import { getAge } from '@/lib/utils';
@@ -12,11 +12,11 @@ import { getAge } from '@/lib/utils';
         <div class="content-grid prose">
             <h1>About me</h1>
             <p>
-                I'm Joost Ramke a <span data-age>{getAge()}</span> years old Design Engineer passionate
-                about building digital experiences that seamlessly blend form and function. At
-                <a href="https://weareslim.de" target="_blank">weareslim</a>, I'm dedicated to pushing
-                the boundaries of design and development to create innovative solutions that solve
-                real-world problems.
+                I'm Joost Ramke a <span data-age>{getAge()}</span> years old Design Engineer
+                passionate about building digital experiences that seamlessly blend form and
+                function. At <a href="https://weareslim.de" target="_blank">weareslim</a>, I'm
+                dedicated to pushing the boundaries of design and development to create innovative
+                solutions that solve real-world problems.
             </p>
 
             <div class="flex items-center gap-9">
@@ -44,25 +44,22 @@ import { getAge } from '@/lib/utils';
             <h2>My journey</h2>
             <p>
                 Everything started behind the camera from my dad, capturing beautiful moments
-                through a lens — something that still brings me joy <a href={pages.gallery.href}
-                    >today</a
-                >.
+                through a lens — something that still brings me joy
+                <a href={pages.gallery.href}>today</a>.
             </p>
             <p>
-                But I also loved working with computers and discovered my passion for graphic design.
-                Driven by a desire to bring ideas to life, this passion more and more shifted
-                towards web design and more interactive stuff. In 2019 I finally started to code wich
-                opened up a whole new world for me.
+                But I also loved working with computers and discovered my passion for graphic
+                design. Driven by a desire to bring ideas to life, this passion more and more
+                shifted towards web design and more interactive stuff. In 2019 I finally started to
+                code wich opened up a whole new world for me.
             </p>
             <p>
                 I love working at the intersection of design and code. I'm obsessed with carefully
                 crafted components, robust design systems and excellent animations.
             </p>
             <p>
-                For all the nerdy details, feel free to browse my <a
-                    href={pages.cv.href}
-                    target={pages.cv.target}>{pages.cv.title}</a
-                >.
+                For all the nerdy details, feel free to browse my
+                <a href={pages.cv.href} target={pages.cv.target}>{pages.cv.title}</a>.
             </p>
 
             <h2>Sports</h2>

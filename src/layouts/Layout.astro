@@ -1,8 +1,8 @@
 ---
 import '@/styles/global.css';
 import { ClientRouter } from 'astro:transitions';
-import Footer from '@/components/Footer.astro';
-import Navigation from '@/components/Navigation.astro';
+import Footer from '@/components/Footer/Footer.astro';
+import Navigation from '@/components/Navigation/Navigation.astro';
 import { site } from '@/lib/site';
 
 interface Props {
@@ -13,7 +13,7 @@ const title = Astro.props.title ? `${Astro.props.title} – ${site.name}` : site
 ---
 
 <!doctype html>
-{/* scripts/transition.ts animates the navigation, not the browser */}
+{/* lib/transition.ts animates the navigation, not the browser */}
 <html lang="en" transition:animate="none">
     <head>
         <meta charset="utf-8" />
@@ -37,16 +37,14 @@ const title = Astro.props.title ? `${Astro.props.title} – ${site.name}` : site
         <link rel="icon" href="/favicon.png" />
         <link rel="apple-touch-icon" href="/favicon.png" />
         <ClientRouter />
-        {
-            import.meta.env.PROD && (
-                <script
-                    is:inline
-                    async
-                    src="https://umami.joostramke.com/script.js"
-                    data-website-id="75d4086f-f166-4182-81c2-489be689d8c1"
-                />
-            )
-        }
+        {import.meta.env.PROD && (
+            <script
+                is:inline
+                async
+                src="https://umami.joostramke.com/script.js"
+                data-website-id="75d4086f-f166-4182-81c2-489be689d8c1"
+            />
+        )}
     </head>
     <body>
         <div class="flex min-h-screen flex-col">
@@ -66,7 +64,7 @@ const title = Astro.props.title ? `${Astro.props.title} – ${site.name}` : site
         </svg>
 
         <script>
-            import '@/scripts/transition';
+            import '@/lib/transition';
         </script>
     </body>
 </html>

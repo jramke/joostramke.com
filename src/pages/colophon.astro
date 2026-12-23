@@ -21,11 +21,10 @@ const stack: Record<string, Record<string, string>> = {
         <div class="content-grid prose">
             <h1>Colophon</h1>
             <p>
-                Some insights on how this site is built and maintained. You can find the code <a
-                    href="https://github.com/jramke/joostramke.com"
-                    target="_blank">here</a
-                >. If you like it i would be happy if you give it a star. For any questions or
-                feedback feel free to reach out to me
+                Some insights on how this site is built and maintained. You can find the code
+                <a href="https://github.com/jramke/joostramke.com" target="_blank">here</a>. If you
+                like it i would be happy if you give it a star. For any questions or feedback feel
+                free to reach out to me
                 <a href={pages.twitter.href} data-no-external-icon target="_blank">@jstrmk_</a>.
             </p>
             <h2>Tech Stack</h2>
@@ -34,21 +33,20 @@ const stack: Record<string, Record<string, string>> = {
                 statically rendered to keep it fast and efficient.
             </p>
             <dl class="not-prose ml-7 list-disc space-y-1">
-                {
-                    Object.entries(stack).map(([name, links]) => (
-                        <div class="list-item marker:text-(--prose-bullets)">
-                            <dt class="inline">{name}:</dt>{' '}
-                            <dd class="inline">
-                                {Object.entries(links).map(([label, href], index) => (
-                                    <>
-                                        {index > 0 && ' & '}
-                                        <a {href} target="_blank" set:text={label} />
-                                    </>
-                                ))}
-                            </dd>
-                        </div>
-                    ))
-                }
+                {Object.entries(stack).map(([name, links]) => (
+                    <div class="list-item marker:text-(--prose-bullets)">
+                        <dt class="inline">{name}:</dt>
+                        {' '}
+                        <dd class="inline">
+                            {Object.entries(links).map(([label, href], index) => (
+                                <>
+                                    {index > 0 && ' & '}
+                                    <a {href} target="_blank" set:text={label} />
+                                </>
+                            ))}
+                        </dd>
+                    </div>
+                ))}
             </dl>
             <h2>Typography</h2>
             <p>
@@ -64,10 +62,8 @@ const stack: Record<string, Record<string, string>> = {
             </p>
             <h2>Hosting</h2>
             <p>
-                The site is hosted on a simple <a
-                    href="https://www.hetzner.com/de/"
-                    target="_blank">Hetzner</a
-                > VPS running
+                The site is hosted on a simple
+                <a href="https://www.hetzner.com/de/" target="_blank">Hetzner</a> VPS running
                 <a href="https://coolify.io/" target="_blank">Coolify</a>.
             </p>
             <p class="font-handwriting text-2xl">Cheers!</p>

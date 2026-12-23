@@ -1,93 +1,21 @@
 ---
 import { getCollection } from 'astro:content';
-import { Dialog } from 'html-primitives/dialog';
-import Image from '@/components/Image.astro';
+import PhotoGrid from '@/components/PhotoGrid/PhotoGrid.astro';
 import Layout from '@/layouts/Layout.astro';
 
-const gallery = (await getCollection('gallery')).toSorted((a, b) => +a.id - +b.id);
-
-const gridAreas = [
-    '17 / 32 / 32 / 38',
-    '13 / 11 / 23 / 19',
-    '28 / 15 / 42 / 20',
-    '10 / 1 / 26 / 7',
-    '1 / 21 / 10 / 25',
-    '1 / 36 / 14 / 42',
-    '20 / 46 / 28 / 50',
-    '35 / 3 / 45 / 7',
-    '40 / 26 / 50 / 32',
-    '37 / 39 / 48 / 42',
-];
-
-const lightbox = Dialog.ssr(
-    Astro.locals.collector,
-    { id: 'lightbox', 'aria-label': 'Photo' },
-    { autoMount: false }
-);
+const photos = (await getCollection('gallery')).toSorted((a, b) => +a.id - +b.id);
 ---
 
 <Layout title="Gallery">
     <section>
-        <div
-            class="top-0 left-0 z-[6] flex items-center justify-center overflow-hidden lg:fixed lg:h-screen lg:w-full"
-        >
-            <div
-                class="flex-col items-center justify-center max-lg:mx-auto max-lg:w-full max-lg:px-8 sm:max-lg:max-w-[640px] md:max-lg:max-w-[768px] reading:max-lg:max-w-[787px] lg:flex lg:size-full"
-            >
-                <div class="prose mb-section-inner max-w-[400px] lg:m-0 lg:text-center">
-                    <h1>Photography</h1>
-                    <p>
-                        Most of the shots where taken with 35mm film and others are shot with a Sony
-                        A7II or my iPhone
-                    </p>
-                </div>
-                <photo-grid
-                    class="grid gap-8 opacity-0 max-lg:transform-none! lg:absolute lg:top-1/2 lg:left-1/2 lg:size-[150%] lg:-translate-1/2 lg:grid-cols-[repeat(50,2%)] lg:grid-rows-[repeat(50,2%)] lg:gap-0 lg:p-[60px]"
-                >
-                    {
-                        gallery.map(({ data }, index) => (
-                            <button
-                                {...lightbox.trigger({ value: String(index + 1) })}
-                                aria-label={`Open photo ${index + 1}`}
-                                class="relative flex cursor-zoom-in items-center justify-center max-lg:[grid-area:auto]! max-lg:transform-none!"
-                                style={`grid-area: ${gridAreas[index]}`}
-                            >
-                                <div data-photo>
-                                    <Image
-                                        src={data.image}
-                                        alt=""
-                                        sizes="(min-width: 64rem) 50vw, 100vw"
-                                        loading="eager"
-                                        class="max-lg:[clip-path:none]!"
-                                    />
-                                </div>
-                            </button>
-                        ))
-                    }
-                </photo-grid>
+        <PhotoGrid {photos}>
+            <div class="prose mb-section-inner max-w-[400px] lg:m-0 lg:text-center">
+                <h1>Photography</h1>
+                <p>
+                    Most of the shots where taken with 35mm film and others are shot with a Sony
+                    A7II or my iPhone
+                </p>
             </div>
-        </div>
-
-        <div
-            {...lightbox.backdrop()}
-            class="fixed inset-0 z-50 bg-black/50 backdrop-blur-xs transition-all transition-discrete duration-300 data-[state=closed]:opacity-0 data-[state=closed]:delay-250 starting:data-[state=open]:opacity-0"
-        >
-        </div>
-        <div
-            {...lightbox.content()}
-            class="fixed inset-0 z-50 flex items-center justify-center px-8 outline-none [&_[data-photo]]:flex [&_[data-photo]]:h-[80%] [&_[data-photo]]:cursor-zoom-out [&_img]:h-full [&_img]:w-auto [&_img]:object-contain"
-        >
-            {/* a click anywhere closes too, this one is for the keyboard and screen readers */}
-            <button
-                {...lightbox.closeTrigger()}
-                class="sr-only rounded-lg bg-background px-2 py-1 font-medium focus-visible:not-sr-only focus-visible:absolute focus-visible:bottom-4 focus-visible:left-4"
-            >
-                Close photo
-            </button>
-        </div>
+        </PhotoGrid>
     </section>
-
-    <script>
-        import '@/scripts/photo-grid';
-    </script>
 </Layout>

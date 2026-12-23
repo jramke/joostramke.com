@@ -5,5 +5,6 @@
     "singleQuote": true,
     "arrowParens": "avoid",
     "trailingComma": "es5",
-    "ignorePatterns": ["build", ".astro", "pnpm-lock.yaml", "src/content", "*.astro"]
+    "astro": { "compressHTML": "html" },
+    "ignorePatterns": ["build", ".astro", "pnpm-lock.yaml", "src/content"]
 }

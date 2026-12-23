@@ -1,5 +1,5 @@
 import { animate, mix } from 'motion';
-import { clamp } from '@/lib/utils';
+import { clamp } from './utils';
 import { quadOut } from './timing';
 
 /** How far each side of a mask is bent, -100 to 100. */

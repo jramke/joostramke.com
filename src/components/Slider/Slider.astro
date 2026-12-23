@@ -1,0 +1,75 @@
+---
+import type { CollectionEntry } from 'astro:content';
+import Icon from '@/components/ui/Icon/Icon.astro';
+import Image from '@/components/ui/Image/Image.astro';
+import { Slider } from './slider';
+
+interface Props {
+    items: CollectionEntry<'projects'>[];
+}
+
+const button =
+    'pointer-events-auto scale-50 rounded-md border border-border bg-background p-1 opacity-0 shadow-md spring-bounce-40 spring-duration-200 group-focus-within:scale-100 group-focus-within:opacity-100 group-hover:scale-100 group-hover:opacity-100';
+const slider = Slider.ssr(Astro.locals.collector, {});
+---
+
+<div
+    {...slider.root()}
+    class="-mt-(--slide-gap) overflow-hidden transition-[opacity,filter,translate] duration-350 [--slide-gap:1.5rem] [--slide-size:15rem] data-loading:translate-y-8 data-loading:opacity-0 data-loading:blur-lg md:[--slide-size:25rem] min-[137.5rem]:[--slide-size:28rem]"
+>
+    <div class="group relative mt-[calc(var(--slide-gap)/2)]">
+        {/* the padding makes room for the titles and focus rings, which stick out of the slides */}
+        <ul
+            {...slider.list()}
+            blossom-carousel="true"
+            has-repeat="true"
+            class="flex pt-[calc(var(--slide-gap)/2)] pb-8 [--slide-scale:1]"
+        >
+            {Astro.props.items.map(({ id, data }) => (
+                <li
+                    class="relative h-(--slide-size) w-(--slide-size) shrink-0 scale-(--slide-scale) px-[calc(var(--slide-gap)/2)]"
+                >
+                    <a
+                        href={`/projects/${id}`}
+                        draggable="false"
+                        class="peer block size-full cursor-[inherit] outline-none"
+                    >
+                        <div class="size-full" data-flip-id={`thumbnail-${id}`}>
+                            <Image
+                                src={data.thumbnail}
+                                alt={data.thumbnailAlt}
+                                figure={false}
+                                sizes="(min-width: 137.5rem) 28rem, (min-width: 48rem) 25rem, 15rem"
+                                loading="eager"
+                                class="pointer-events-none size-full object-cover select-none"
+                            />
+                        </div>
+                    </a>
+                    <div
+                        class="pointer-events-none absolute inset-0 z-10 -mt-[calc(var(--slide-gap)/2)] -mb-[calc((var(--slide-gap)/2)+1.25rem)] flex items-end justify-center rounded-md border-foreground peer-focus-visible:border-2 peer-hover:[&>span]:underline peer-hover:[&>span]:underline-offset-2"
+                    >
+                        <span class="text-sm">{data.title}</span>
+                    </div>
+                </li>
+            ))}
+        </ul>
+        {/* an extra for the mouse: the list scrolls on its own, and to the link that has the focus */}
+        <div
+            class="pointer-events-none absolute inset-x-0 top-[calc(var(--slide-gap)/2)] z-10 flex h-(--slide-size) items-center justify-between px-4"
+        >
+            <button {...slider.prevTrigger()} class={button}>
+                <Icon name="chevron-left" class="size-5" />
+            </button>
+            <button {...slider.nextTrigger()} class={button}>
+                <Icon name="chevron-right" class="size-5" />
+            </button>
+        </div>
+    </div>
+</div>
+
+<script>
+    import { mountAll } from 'html-primitives';
+    import { Slider } from './slider';
+
+    mountAll('slider', ({ props }) => new Slider(props).init());
+</script>

@@ -17,14 +17,14 @@ const tooltip = Tooltip.ssr(Astro.locals.collector, {
     {...tooltip.trigger()}
     type="button"
     class="[@media(hover:hover)]:cursor-help [@media(hover:hover)]:underline [@media(hover:hover)]:decoration-dotted [@media(hover:hover)]:underline-offset-[3px]"
-    >{Astro.props.label}</button
+>
+    {Astro.props.label}</button
 ><span {...tooltip.positioner()} class="z-1"
     ><span
         {...tooltip.content()}
         class="not-prose block max-w-[300px] rounded-md border border-border bg-background px-2 py-1 text-sm shadow-md transition-[opacity,translate,scale,filter,display] duration-150 ease-out-cubic transition-discrete data-[state=closed]:translate-y-2 data-[state=closed]:scale-95 data-[state=closed]:opacity-0 data-[state=closed]:blur-[5px] starting:data-[state=open]:translate-y-2 starting:data-[state=open]:scale-95 starting:data-[state=open]:opacity-0 starting:data-[state=open]:blur-[5px]"
         ><slot /></span
-    ></span
->
+></span>
 
 <script>
     import { mountAll } from 'html-primitives';

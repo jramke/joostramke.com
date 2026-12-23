@@ -52,11 +52,11 @@ function liftThumbnail(slug: string) {
     clone?.remove();
     clone = undefined;
     const thumbnail = document.querySelector<HTMLElement>(
-        `[data-flip-id="thumbnail-${CSS.escape(slug)}"]:not(.flip-target, .flip-none)`
+        `[data-flip-id="thumbnail-${CSS.escape(slug)}"]:not(.flip-target)`
     );
-    if (!thumbnail) return;
+    if (!thumbnail?.checkVisibility()) return;
 
-    // a plain element: a copied <hover-image> would follow the pointer and hide itself
+    // a new element around the image: a copy of the thumbnail would keep its place and be hidden
     clone = document.createElement('div');
     clone.className = 'flip-clone fixed';
     clone.append(...[...thumbnail.childNodes].map(node => node.cloneNode(true)));

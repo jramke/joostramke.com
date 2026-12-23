@@ -1,30 +1,34 @@
 // An emoji that waves once, then leans towards the pointer.
-import { gsap } from 'gsap';
+import { animate } from 'motion';
+import { quadOut, trailing } from './timing';
 
 class WaveEmoji extends HTMLElement {
     #abort = new AbortController();
 
-    connectedCallback() {
+    async connectedCallback() {
         this.#abort = new AbortController();
-        const emoji = this.firstElementChild;
-        gsap.set(emoji, { transformOrigin: '55% 90%' });
-        gsap.timeline({
-            defaults: { duration: 0.2, ease: 'power1.out' },
-            onComplete: () =>
-                addEventListener(
-                    'mousemove',
-                    ({ clientX }) => {
-                        const fromCenter = (clientX - innerWidth / 2) / innerWidth;
-                        gsap.to(emoji, { rotate: (fromCenter * 180) / Math.PI });
-                    },
-                    { signal: this.#abort.signal }
-                ),
-        })
-            .to(emoji, { rotate: -25, duration: 0.15 })
-            .to(emoji, { rotate: 20 })
-            .to(emoji, { rotate: -15 })
-            .to(emoji, { rotate: 15 })
-            .to(emoji, { rotate: 0 });
+        const { signal } = this.#abort;
+        const emoji = this.firstElementChild!;
+        const times = [0, 0.15, 0.35, 0.55, 0.75, 0.95];
+        const duration = times.at(-1)!;
+
+        await animate(
+            emoji,
+            { rotate: [0, -25, 20, -15, 15, 0] },
+            { duration, times: times.map(time => time / duration), ease: quadOut }
+        );
+        addEventListener(
+            'mousemove',
+            ({ clientX }) => {
+                const fromCenter = (clientX - innerWidth / 2) / innerWidth;
+                animate(
+                    emoji,
+                    { rotate: (fromCenter * 180) / Math.PI },
+                    { type: 'spring', ...trailing }
+                );
+            },
+            { signal }
+        );
     }
 
     disconnectedCallback() {

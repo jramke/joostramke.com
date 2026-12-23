@@ -32,9 +32,14 @@ const slider = Slider.ssr(Astro.locals.collector, {});
                     <a
                         href={`/projects/${id}`}
                         draggable="false"
-                        class="peer block size-full cursor-[inherit] outline-none"
+                        class="group/link peer relative block size-full cursor-[inherit] outline-none after:absolute after:inset-x-0 after:top-full after:h-8"
                     >
-                        <div class="size-full" data-flip-id={`thumbnail-${id}`}>
+                        {/* `after` makes the title below the image a part of the link */}
+                        {/* not the link itself: it would move away from a pointer at its bottom edge */}
+                        <div
+                            class="size-full transition-[translate] duration-200 ease-out-cubic group-hover/link:motion-safe:-translate-y-[5px] group-focus-visible/link:motion-safe:-translate-y-[5px]"
+                            data-flip-id={`thumbnail-${id}`}
+                        >
                             <Image
                                 src={data.thumbnail}
                                 alt={data.thumbnailAlt}

@@ -157,8 +157,8 @@ export const machine = createMachine<SliderSchema>({
             bendWithSpeed({ scope, state }) {
                 const list = getList(scope);
                 const mask = maskPath('slider-mask', FLAT);
-                for (const link of list.querySelectorAll('a')) {
-                    link.style.clipPath = 'url(#slider-mask)';
+                for (const image of list.querySelectorAll<HTMLElement>('[data-flip-id]')) {
+                    image.style.clipPath = 'url(#slider-mask)';
                 }
 
                 const bend = trail();

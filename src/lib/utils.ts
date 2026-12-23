@@ -1,7 +1,3 @@
-export function lerp(from: number, to: number, amount: number) {
-    return from * (1 - amount) + to * amount;
-}
-
 export function clamp(value: number, min: number, max: number) {
     return Math.min(Math.max(value, min), max);
 }

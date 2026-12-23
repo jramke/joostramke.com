@@ -11,15 +11,15 @@ importers:
       '@astrojs/mdx':
         specifier: ^8.2.1
         version: 8.2.1(@astrojs/markdown-satteri@0.5.1)(astro@7.5.3(@types/node@22.13.5)(jiti@2.7.0)(sass@1.85.0)(yaml@2.9.1))
+      '@blossom-carousel/core':
+        specifier: ^1.4.1
+        version: 1.4.1
       '@zag-js/hotkeys':
         specifier: 2.0.0-next.4
         version: 2.0.0-next.4
       astro:
         specifier: ^7.5.3
         version: 7.5.3(@types/node@22.13.5)(jiti@2.7.0)(sass@1.85.0)(yaml@2.9.1)
-      gsap:
-        specifier: ^3.15.1
-        version: 3.15.1
       html-primitives:
         specifier: 0.0.2
         version: 0.0.2(@internationalized/date@3.7.0)
@@ -196,6 +196,9 @@ packages:
   '@babel/types@7.29.20':
     resolution: {integrity: sha512-Ba/6lOf3owPUZdMZL2e28M8VRCJ9MTC8Kni0sIdTAneihvp+frPRIuVDBMktmpx2Wpk74ZH7OYQ+SZq+KN58Kg==}
     engines: {node: '>=6.9.0'}
+
+  '@blossom-carousel/core@1.4.1':
+    resolution: {integrity: sha512-krW1nGslsppVJxHQi95VPHSjBx0MzrRlQ/Nnp+NO2VKsYp9/vf8cn0T6nDzCceRHujIGAi0DHTljkQehcIjRFA==}
 
   '@bruits/satteri-android-arm64@0.11.7':
     resolution: {integrity: sha512-ej+1rIKs+yb6/OtcIe1SO22OXjJV0qqUopl5VNZF8Sqc/Pj4m1DXoqBQsPxW5OUYYiDUymIy6hnnn8M78VYk2w==}
@@ -1653,9 +1656,6 @@ packages:
   graceful-fs@4.2.12:
     resolution: {integrity: sha512-iuyGF2E4oafQfPsRrG2wtY2ILupMhvtdrhzrxB+0VcjsPpSPttpfYdjnGFGsTi5MaJFjI1jOKHPQ6UTbTj9TAw==}
 
-  gsap@3.15.1:
-    resolution: {integrity: sha512-63yjWRFWj3QRP1UOuD8kcidCcy3nxb1mMRpwHr/xJRvPfm9GtWOXFAYUiL0ro1fgPq2nY53LR+98pAgy9BumBg==}
-
   h3@1.15.11:
     resolution: {integrity: sha512-L3THSe2MPeBwgIZVSH5zLdBBU90TOxarvhK9d04IDY2AmVS8j2Jz2LIWtwsGOU3lu2I5jCN7FNvVfY2+XyF+mg==}
 
@@ -2672,6 +2672,8 @@ snapshots:
     dependencies:
       '@babel/helper-string-parser': 7.29.20
       '@babel/helper-validator-identifier': 7.29.20
+
+  '@blossom-carousel/core@1.4.1': {}
 
   '@bruits/satteri-android-arm64@0.11.7':
     optional: true
@@ -4279,8 +4281,6 @@ snapshots:
   github-slugger@2.0.0: {}
 
   graceful-fs@4.2.12: {}
-
-  gsap@3.15.1: {}
 
   h3@1.15.11:
     dependencies:

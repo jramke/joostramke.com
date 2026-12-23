@@ -14,5 +14,8 @@ export const flight = { duration: 0.8, ease: [0.5, 0.25, 0, 1.05] as Bezier };
 /** The spring of what trails the pointer. */
 export const trailing = { stiffness: 180, damping: 26 };
 
+/** The same for what is large, or follows the page. */
+export const slowTrailing = { stiffness: 36, damping: 12 };
+
 /** A value that trails what it is set to. */
 export const trail = (spring = trailing) => springValue<number>(0, spring);

@@ -5,7 +5,7 @@ import { Dialog } from 'html-primitives/dialog';
 import { animate, cancelFrame, frame, stagger, styleEffect, transformValue } from 'motion';
 import { speed } from '@/lib/utils';
 import { bendBetween, bendInFlight, bentRect, maskPath, STRAIGHT, type Bend } from './mask';
-import { flight, quadOut, trail } from './timing';
+import { flight, quadOut, slowTrailing, trail } from './timing';
 
 const MAX_VELOCITY = 20;
 const BASE = 0.05;
@@ -88,8 +88,7 @@ class PhotoGrid extends HTMLElement {
         const area = this.parentElement!;
         const mask = maskPath('photo-mask', bentRect(BASE, STRAIGHT));
 
-        const plane = { stiffness: 36, damping: 12 };
-        const [planeX, planeY] = [trail(plane), trail(plane)];
+        const [planeX, planeY] = [trail(slowTrailing), trail(slowTrailing)];
         const [driftX, driftY, rotate, bendX, bendY] = Array.from({ length: 5 }, () => trail());
         let target = { x: 0, y: 0 };
         let last = target;

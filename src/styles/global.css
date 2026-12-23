@@ -103,6 +103,10 @@
     html:has([data-elastic]:not([hidden])) {
         --page-end: var(--color-foreground);
     }
+    /* the gallery has none, and doesn't bounce */
+    html:has([data-elastic][hidden]) {
+        overscroll-behavior-y: none;
+    }
 
     body {
         @apply text-foreground;

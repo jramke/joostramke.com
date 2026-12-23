@@ -1,0 +1,14 @@
+---
+import type { HTMLAttributes } from 'astro/types';
+
+type Props = HTMLAttributes<'video'> & { src: string; figcaption?: string };
+
+const { src, figcaption, ...attributes } = Astro.props;
+---
+
+<figure>
+    <video {...attributes} playsinline>
+        <source {src} type="video/mp4" />
+    </video>
+    {figcaption && <figcaption>{figcaption}</figcaption>}
+</figure>

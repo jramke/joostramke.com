@@ -1,0 +1,66 @@
+---
+import type { CollectionEntry } from 'astro:content';
+import Icon from './Icon.astro';
+import Image from './Image.astro';
+
+interface Props {
+    items: CollectionEntry<'projects'>[];
+}
+
+const button =
+    'pointer-events-auto scale-50 rounded-md border border-border bg-background p-1 opacity-0 shadow-md spring-bounce-40 spring-duration-200 group-focus-within:scale-100 group-focus-within:opacity-100 group-hover:scale-100 group-hover:opacity-100';
+---
+
+<div
+    data-loading
+    class="-mt-(--slide-gap) overflow-hidden transition-[opacity,filter,translate] duration-350 [--slide-gap:1.5rem] [--slide-size:15rem] data-loading:translate-y-8 data-loading:opacity-0 data-loading:blur-lg md:[--slide-size:25rem] min-[2200px]:[--slide-size:28rem]"
+>
+    <motion-swiper
+        class="group relative mt-(--slide-gap) mb-8 block h-(--slide-size) w-full cursor-grab touch-pan-y select-none data-dragging:cursor-grabbing"
+    >
+        {
+            Astro.props.items.map(({ id, data }) => (
+                <div
+                    data-slide
+                    class="absolute top-0 left-0 h-full w-(--slide-size) px-[calc(var(--slide-gap)/2)]"
+                >
+                    <a
+                        href={`/projects/${id}`}
+                        draggable="false"
+                        class="peer block size-full cursor-[inherit] outline-none group-data-dragging:pointer-events-none"
+                    >
+                        <div class="size-full" data-flip-id={`thumbnail-${id}`}>
+                            <Image
+                                src={data.thumbnail}
+                                alt={data.thumbnailAlt}
+                                figure={false}
+                                sizes="(min-width: 2200px) 28rem, (min-width: 48rem) 25rem, 15rem"
+                                loading="eager"
+                                class="pointer-events-none size-full object-cover select-none"
+                            />
+                        </div>
+                    </a>
+                    <div class="pointer-events-none absolute inset-0 z-10 -mt-[calc(var(--slide-gap)/2)] -mb-[calc((var(--slide-gap)/2)+1.25rem)] flex items-end justify-center rounded-md border-foreground peer-focus-visible:border-2 peer-hover:[&>span]:underline peer-hover:[&>span]:underline-offset-2">
+                        <span class="text-sm">{data.title}</span>
+                    </div>
+                </div>
+            ))
+        }
+        <div
+            class="pointer-events-none absolute top-1/2 z-10 flex w-full -translate-y-1/2 items-center justify-between px-4"
+        >
+            <button type="button" data-prev class={button}>
+                <Icon name="chevron-left" class="size-5" />
+                <span class="sr-only">Scroll left</span>
+            </button>
+            <button type="button" data-next class={button}>
+                <Icon name="chevron-right" class="size-5" />
+                <span class="sr-only">Scroll right</span>
+            </button>
+        </div>
+    </motion-swiper>
+</div>
+
+<script>
+    import '@/scripts/motion-swiper';
+</script>

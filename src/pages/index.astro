@@ -1,0 +1,49 @@
+---
+import wave from '@/assets/wave.png';
+import Slider from '@/components/Slider.astro';
+import Layout from '@/layouts/Layout.astro';
+import { getProjects } from '@/lib/projects';
+import { pages } from '@/lib/site';
+
+const highlights = (await getProjects()).filter(({ data }) => data.highlight);
+---
+
+<Layout>
+    <section class="content-grid" aria-label="hello">
+        <div class="animate-fade-in-bottom">
+            <h1 class="inline-block font-medium">
+                Hello, I'm Joost
+                <wave-emoji class="contents"
+                    ><img
+                        src={wave.src}
+                        class="-mt-[5px] ml-1 inline-block size-6"
+                        alt="Waving emoji"
+                    /></wave-emoji
+                >
+            </h1>
+            <p class="prose text-balance">
+                a developer & designer crafting digital experiences that seamlessly blend form and
+                function. Currently working at
+                <a href="https://www.weareslim.de/" target="_blank">weareslim</a>.
+            </p>
+        </div>
+    </section>
+
+    <section class="content-grid pt-section" aria-label="projects">
+        <div class="prose animate-fade-in-bottom [--delay:200ms]">
+            <h2 class="mb-0">Projects</h2>
+            <p>
+                Some of my recent side projects. You can find more on the <a
+                    href={pages.projects.href}>projects</a
+                > page.
+            </p>
+        </div>
+        <div class="full-width pt-section-inner">
+            <Slider items={highlights} />
+        </div>
+    </section>
+
+    <script>
+        import '@/scripts/wave';
+    </script>
+</Layout>

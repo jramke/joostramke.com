@@ -1,0 +1,71 @@
+---
+import { mainPages } from '@/lib/site';
+import Offcanvas from './Offcanvas.astro';
+---
+
+<div class="content-grid">
+    <nav class="breakout-lg">
+        <div
+            class="pointer-events-none relative z-[7] flex items-center justify-between gap-10 py-8 lg:py-10"
+        >
+            <a
+                href="/"
+                class="group pointer-events-auto relative flex h-10 items-center gap-2 font-medium outline-none"
+            >
+                <div
+                    class="absolute inset-0 size-full rounded-md group-focus-visible:ring-2 group-focus-visible:ring-foreground group-focus-visible:ring-offset-1"
+                >
+                </div>
+                <span class="sr-only">Joost Ramke - Design Engineer</span>
+                <div
+                    aria-hidden="true"
+                    class="relative size-8 transform-gpu overflow-hidden rounded-full transition-all backface-hidden spring-bounce-[27] spring-duration-[250] group-hover:size-10 group-hover:spring-bounce-40 group-hover:spring-duration-300 group-focus-visible:size-10 group-focus-visible:spring-bounce-40 group-focus-visible:spring-duration-300"
+                >
+                    <img src="/favicon.png" width="50" class="size-full object-cover" alt="" />
+                </div>
+                <div
+                    aria-hidden="true"
+                    class="flex translate-y-px [clip-path:inset(0%_-20%_0%_-5%)]"
+                >
+                    <span
+                        class="absolute inline-block origin-left scale-x-100 whitespace-nowrap transition-all spring-bounce-30 spring-duration-300 group-hover:translate-x-1/2 group-hover:scale-x-[180%] group-hover:opacity-0 group-focus-visible:translate-x-1/2 group-focus-visible:opacity-0"
+                    >
+                        Joost Ramke
+                    </span>
+                    <span
+                        class="inline-block origin-right -translate-x-full scale-x-[200%] opacity-0 transition-all spring-bounce-30 spring-duration-300 group-hover:translate-x-0 group-hover:scale-x-100 group-hover:opacity-100 group-focus-visible:translate-x-0 group-focus-visible:scale-x-100 group-focus-visible:opacity-100"
+                    >
+                        Design Engineer
+                    </span>
+                </div>
+            </a>
+
+            <ul class="flex gap-4 max-nav:hidden">
+                {
+                    mainPages.map(({ href, title, target }) => (
+                        <li>
+                            <a
+                                {href}
+                                {target}
+                                aria-current={Astro.routePattern === href ? 'page' : undefined}
+                                data-nav-link
+                                data-no-external-icon
+                                class:list={[
+                                    'pointer-events-auto relative rounded-lg px-2 py-1.5 font-medium outline-none transition-all motion-reduce:transition-none',
+                                    'after:absolute after:inset-0 after:-z-10 after:scale-75 after:rounded-md after:bg-foreground after:opacity-0 after:transition-all after:spring-bounce-50 after:spring-duration-200 motion-reduce:after:transition-none',
+                                    'hover:text-background hover:after:scale-100 hover:after:opacity-100',
+                                    'focus-visible:text-background focus-visible:after:scale-100 focus-visible:after:opacity-100',
+                                    'aria-[current=page]:text-background aria-[current=page]:after:scale-100 aria-[current=page]:after:opacity-100',
+                                ]}
+                            >
+                                {title}
+                            </a>
+                        </li>
+                    ))
+                }
+            </ul>
+        </div>
+
+        <Offcanvas />
+    </nav>
+</div>

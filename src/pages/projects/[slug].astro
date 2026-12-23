@@ -1,0 +1,100 @@
+---
+import { render } from 'astro:content';
+import Icon from '@/components/Icon.astro';
+import Image from '@/components/Image.astro';
+import Layout from '@/layouts/Layout.astro';
+import { getProjects } from '@/lib/projects';
+
+export async function getStaticPaths() {
+    const projects = await getProjects();
+    return projects.map(project => ({ params: { slug: project.id }, props: { project } }));
+}
+
+const { project } = Astro.props;
+const { title, tags, client, date, externalLink, githubLink, thumbnail, thumbnailAlt } =
+    project.data;
+const { Content } = await render(project);
+
+const facts = {
+    Service: tags.join(', '),
+    Client: client,
+    Year: date.getUTCFullYear(),
+};
+---
+
+<Layout {title}>
+    <section>
+        <div class="content-grid">
+            <h1 class="mb-8 font-semibold">{title}</h1>
+            <dl class="grid gap-4 sm:grid-cols-3">
+                {
+                    Object.entries(facts).map(([name, value]) => (
+                        <div>
+                            <dt class="text-secondary">{name}</dt>
+                            <dd>{value}</dd>
+                        </div>
+                    ))
+                }
+            </dl>
+            <div>
+                {
+                    externalLink && (
+                        <a
+                            href={externalLink}
+                            class="text-link mt-8"
+                            data-no-external-icon
+                            target="_blank"
+                        >
+                            <Icon
+                                name="globe"
+                                class="inline-block size-[1rem] translate-y-[-2px]"
+                            />
+                            Visit live site
+                        </a>
+                    )
+                }
+                {
+                    externalLink && githubLink && (
+                        <span class="mx-2 text-sm text-secondary">or</span>
+                    )
+                }
+                {
+                    githubLink && (
+                        <a
+                            href={githubLink}
+                            class="text-link mt-8"
+                            data-no-external-icon
+                            target="_blank"
+                        >
+                            <Icon
+                                name="github"
+                                class="inline-block size-[1rem] translate-y-[-2px]"
+                            />
+                            View on Github
+                        </a>
+                    )
+                }
+            </div>
+            <div class="breakout mt-section-inner">
+                <Image
+                    src={thumbnail}
+                    alt={thumbnailAlt}
+                    loading="eager"
+                    data-flip-id={`thumbnail-${project.id}`}
+                    class="flip-target aspect-[1.2] size-full object-cover"
+                />
+            </div>
+        </div>
+        <div class="content-grid prose mt-section-inner">
+            <Content />
+        </div>
+    </section>
+
+    <section class="mt-section-inner">
+        <div class="content-grid prose">
+            <div>
+                <button type="button" onclick="history.back()" class="text-link">Go back</button>
+            </div>
+        </div>
+    </section>
+</Layout>

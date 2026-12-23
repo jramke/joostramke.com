@@ -1,0 +1,24 @@
+---
+import Icon from './Icon.astro';
+
+interface Props {
+    keys: string[];
+}
+---
+
+<span class="flex items-center gap-0.5 text-xs tracking-widest text-foreground">
+    {
+        Astro.props.keys.map(key => (
+            <kbd class="flex size-[20px] items-center justify-center rounded-[4.5px] border border-border bg-background text-center leading-[20px] transition-all">
+                {key === 'shift' ? (
+                    <>
+                        <span class="sr-only">shift</span>
+                        <Icon name="arrow-big-up" class="size-[15px]" />
+                    </>
+                ) : (
+                    key
+                )}
+            </kbd>
+        ))
+    }
+</span>

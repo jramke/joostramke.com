@@ -33,7 +33,7 @@
 
     /* the only weight besides the default one: headings, hover and focus */
     --font-weight-*: initial;
-    --font-weight-medium: 450;
+    --font-weight-medium: 550;
 
     --color-foreground: hsl(20 14% 4%);
     --color-background: hsl(0 0% 95%);
@@ -42,7 +42,7 @@
     --color-secondary: hsl(0, 0%, 31%);
 
     /* where the reading column of the content grid hits its full width */
-    --breakpoint-reading: 46.125rem; /* 738px, rem so that it sorts with the default ones */
+    --breakpoint-reading: 43.5625rem; /* 697px, rem so that it sorts with the default ones */
     /* below it the menu button replaces the links, see components/Offcanvas/offcanvas.ts */
     --breakpoint-nav: 38.9375rem; /* 623px */
 
@@ -103,6 +103,7 @@
 
     body {
         @apply text-foreground antialiased;
+        font-size: 0.9375rem; /* 15px */
     }
 
     h1,

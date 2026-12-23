@@ -3,6 +3,7 @@
 import { createHotkeyStore } from '@zag-js/hotkeys';
 import { mount } from 'html-primitives';
 import { Dialog } from 'html-primitives/dialog';
+import { Select } from 'html-primitives/select';
 import { animate, mix, motionValue, styleEffect } from 'motion';
 import { expoOut } from '@/lib/timing';
 
@@ -77,7 +78,7 @@ panel.addEventListener('click', event => {
     if ((event.target as Element).closest('a')) dialog.api.setOpen(false);
 });
 
-createHotkeyStore({ target: document }).register([
+const shortcuts = [
     {
         id: 'menu',
         hotkey: 'M',
@@ -94,7 +95,45 @@ createHotkeyStore({ target: document }).register([
             link.click();
         },
     })),
-]);
+];
+const hotkeys = createHotkeyStore({ target: document });
+
+function applyShortcutMode(mode: string) {
+    for (const { id } of shortcuts) hotkeys.unregister(id);
+    if (mode !== 'off') {
+        const prefix = mode === 'shift' ? 'Shift+' : '';
+        hotkeys.register(
+            shortcuts.map(shortcut => ({ ...shortcut, hotkey: prefix + shortcut.hotkey }))
+        );
+    }
+    for (const keyboard of document.querySelectorAll<HTMLElement>('[data-keyboard]')) {
+        keyboard.hidden = mode === 'off';
+        keyboard.querySelector<HTMLElement>('[data-keyboard-shift]')!.hidden = mode !== 'shift';
+    }
+}
+
+const STORAGE_KEY = 'shortcuts';
+let mode = 'single';
+// a browser can block the storage, then the choice lasts until the page is closed
+try {
+    const stored = localStorage.getItem(STORAGE_KEY);
+    if (stored === 'shift' || stored === 'off') mode = stored;
+} catch {}
+applyShortcutMode(mode);
+
+// the select in the footer
+mount('select', 'shortcuts', ({ props }) =>
+    new Select({
+        ...props,
+        defaultValue: [mode],
+        onValueChange({ value: [value] }) {
+            applyShortcutMode(value!);
+            try {
+                localStorage.setItem(STORAGE_KEY, value!);
+            } catch {}
+        },
+    }).init()
+);
 
 document.addEventListener('astro:after-swap', () => {
     for (const link of document.querySelectorAll('[data-nav-link]')) {

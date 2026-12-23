@@ -1,0 +1,51 @@
+---
+// Rendered with `autoMount: false`, the script that uses its value mounts it by its id.
+import { Select } from 'html-primitives/select';
+import Icon from '@/components/ui/Icon/Icon.astro';
+
+interface Props {
+    id: string;
+    label: string;
+    items: { value: string; label: string }[];
+    defaultValue: string;
+}
+
+const { id, label, items, defaultValue } = Astro.props;
+const select = Select.ssr(
+    Astro.locals.collector,
+    { id, collection: { items }, defaultValue: [defaultValue], alignItemWithTrigger: true },
+    { autoMount: false }
+);
+---
+
+<div {...select.root()} class="flex items-center gap-2">
+    <label {...select.label()}>{label}</label>
+    <div {...select.control()}>
+        <button
+            {...select.trigger()}
+            class="flex cursor-pointer items-center gap-1 rounded-md border border-current/20 py-0.5 pr-1 pl-2 transition-colors hover:border-current/50 data-[state=open]:border-current/50"
+        >
+            <span {...select.valueText()}>{select.text('valueText', '')}</span>
+            <Icon {...select.indicator()} name="chevrons-up-down" class="size-3.5 opacity-65" />
+        </button>
+    </div>
+    {/* no scale in the transition: the text is measured to align it with the trigger */}
+    <div {...select.positioner()}>
+        <div
+            {...select.content()}
+            class="flex max-h-(--available-height) min-w-(--reference-width) flex-col rounded-md bg-background text-foreground ring-1 ring-border shadow-md transition-[opacity,display] duration-150 ease-out-cubic outline-none transition-discrete data-[state=closed]:opacity-0 starting:data-[state=open]:opacity-0"
+        >
+            <div {...select.list()} class="overflow-y-auto p-1 outline-none">
+                {items.map(item => (
+                    <div
+                        {...select.item({ item })}
+                        class="flex cursor-pointer items-center justify-between gap-4 rounded-sm px-2 py-1 select-none data-highlighted:bg-foreground data-highlighted:text-background"
+                    >
+                        <span {...select.itemText({ item })}>{item.label}</span>
+                        <Icon {...select.itemIndicator({ item })} name="check" class="size-3.5" />
+                    </div>
+                ))}
+            </div>
+        </div>
+    </div>
+</div>

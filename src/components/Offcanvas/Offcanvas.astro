@@ -23,7 +23,7 @@ const dialog = Dialog.ssr(
             <span class="hidden font-medium group-aria-expanded:inline">
                 close<span class="sr-only"> menu</span>
             </span>
-            <span aria-hidden="true"><Keyboard keys={['M']} /></span>
+            <span aria-hidden="true" class="has-[>[hidden]]:hidden"><Keyboard key="M" /></span>
         </span>
     </button>
 </div>
@@ -88,7 +88,7 @@ const dialog = Dialog.ssr(
                                     aria-hidden="true"
                                     class="h-px w-full bg-border transition-colors group-hover:bg-foreground/50 group-focus-visible:bg-foreground/50"
                                 />
-                                <Keyboard keys={[String(index + 1)]} />
+                                <Keyboard key={String(index + 1)} />
                             </a>
                         </li>
                     ))}

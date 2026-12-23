@@ -1,15 +1,19 @@
 ---
+import Icon from '@/components/ui/Icon/Icon.astro';
+
 interface Props {
-    keys: string[];
+    key: string;
 }
+
+const kbd =
+    'flex size-[20px] items-center justify-center rounded-[4.5px] border border-border bg-background text-center leading-[20px] transition-all';
 ---
 
-<span class="flex items-center gap-0.5 text-xs tracking-widest text-foreground">
-    {Astro.props.keys.map(key => (
-        <kbd
-            class="flex size-[20px] items-center justify-center rounded-[4.5px] border border-border bg-background text-center leading-[20px] transition-all"
-        >
-            {key}
-        </kbd>
-    ))}
+{/* offcanvas.ts shows what the shortcut setting in the footer says */}
+<span data-keyboard class="flex items-center gap-0.5 text-xs tracking-widest text-foreground">
+    <kbd data-keyboard-shift hidden class={kbd}>
+        <span class="sr-only">shift</span>
+        <Icon name="arrow-big-up" class="size-[15px]" />
+    </kbd>
+    <kbd class={kbd}>{Astro.props.key}</kbd>
 </span>

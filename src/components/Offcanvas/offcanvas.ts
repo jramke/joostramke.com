@@ -77,9 +77,14 @@ panel.addEventListener('click', event => {
     if ((event.target as Element).closest('a')) dialog.api.setOpen(false);
 });
 
-// Not `mod`: cmd + m would minimize the browser on a mac.
 createHotkeyStore({ target: document }).register([
-    { id: 'menu', hotkey: 'Shift+M', action: () => dialog.api.setOpen(!isOpen) },
+    {
+        id: 'menu',
+        hotkey: 'M',
+        action: () => dialog.api.setOpen(!isOpen),
+        // once per press, also when the key is held
+        options: { requireReset: true },
+    },
     ...[...panel.querySelectorAll<HTMLElement>('[data-shortcut]')].map(link => ({
         id: link.getAttribute('href')!,
         hotkey: link.dataset.shortcut!,

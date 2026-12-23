@@ -1,6 +1,4 @@
 ---
-import Icon from '@/components/ui/Icon/Icon.astro';
-
 interface Props {
     keys: string[];
 }
@@ -11,14 +9,7 @@ interface Props {
         <kbd
             class="flex size-[20px] items-center justify-center rounded-[4.5px] border border-border bg-background text-center leading-[20px] transition-all"
         >
-            {key === 'shift' ? (
-                <>
-                    <span class="sr-only">shift</span>
-                    <Icon name="arrow-big-up" class="size-[15px]" />
-                </>
-            ) : (
-                key
-            )}
+            {key}
         </kbd>
     ))}
 </span>

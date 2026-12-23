@@ -102,7 +102,7 @@
     }
 
     body {
-        @apply text-foreground;
+        @apply text-foreground antialiased;
     }
 
     h1,

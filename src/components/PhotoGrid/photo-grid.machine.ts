@@ -11,8 +11,8 @@ import {
 import type { normalizeProps } from 'html-primitives';
 import { animate, cancelFrame, frame, stagger, styleEffect, transformValue } from 'motion';
 import { speed } from '@/lib/utils';
-import { bendBetween, bendInFlight, bentRect, maskPath, STRAIGHT, type Bend } from '@/scripts/mask';
-import { flight, quadOut, slowTrailing, trail } from '@/scripts/timing';
+import { bendBetween, bendInFlight, bentRect, maskPath, STRAIGHT, type Bend } from '@/lib/mask';
+import { flight, quadOut, slowTrailing, trail } from '@/lib/timing';
 
 const MAX_VELOCITY = 20;
 const BASE = 0.05;

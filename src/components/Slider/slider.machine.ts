@@ -21,8 +21,8 @@ import {
     type MotionValue,
 } from 'motion';
 import { clamp } from '@/lib/utils';
-import { maskPath } from '@/scripts/mask';
-import { expoOut, slowTrailing, trail } from '@/scripts/timing';
+import { maskPath } from '@/lib/mask';
+import { expoOut, slowTrailing, trail } from '@/lib/timing';
 
 const FLAT = 'M 1 0 C 1 0.25 1 0.75 1 1 L 0 1 C 0 0.75 0 0.25 0 0 Z';
 const bentLeft = mix(

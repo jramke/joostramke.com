@@ -1,7 +1,7 @@
 // The top edge of the footer sticks to the pointer that crosses it, and snaps back.
 import { animate } from 'motion';
-import { maskPath } from '@/scripts/mask';
-import { quadOut } from '@/scripts/timing';
+import { maskPath } from '@/lib/mask';
+import { quadOut } from '@/lib/timing';
 
 const EDGE = 100;
 

@@ -13,7 +13,7 @@ const title = Astro.props.title ? `${Astro.props.title} – ${site.name}` : site
 ---
 
 <!doctype html>
-{/* scripts/transition.ts animates the navigation, not the browser */}
+{/* lib/transition.ts animates the navigation, not the browser */}
 <html lang="en" transition:animate="none">
     <head>
         <meta charset="utf-8" />
@@ -66,7 +66,7 @@ const title = Astro.props.title ? `${Astro.props.title} – ${site.name}` : site
         </svg>
 
         <script>
-            import '@/scripts/transition';
+            import '@/lib/transition';
         </script>
     </body>
 </html>

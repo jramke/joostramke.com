@@ -3,7 +3,7 @@ import { createAnatomy } from '@zag-js/anatomy';
 import { createMachine, type EventObject, type Scope, type Service } from '@zag-js/core';
 import type { normalizeProps } from 'html-primitives';
 import { animate } from 'motion';
-import { quadOut, trailing } from '@/scripts/timing';
+import { quadOut, trailing } from '@/lib/timing';
 
 const parts = createAnatomy('waveEmoji', ['root']).build();
 

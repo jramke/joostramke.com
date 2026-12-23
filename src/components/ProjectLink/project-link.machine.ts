@@ -4,8 +4,8 @@ import { createMachine, type EventObject, type Scope, type Service } from '@zag-
 import type { normalizeProps } from 'html-primitives';
 import { cancelFrame, frame, styleEffect, type MotionValue } from 'motion';
 import { speed } from '@/lib/utils';
-import { bentRect, maskPath, STRAIGHT } from '@/scripts/mask';
-import { trail } from '@/scripts/timing';
+import { bentRect, maskPath, STRAIGHT } from '@/lib/mask';
+import { trail } from '@/lib/timing';
 
 const MAX_VELOCITY = 25;
 const BASE = 0.00096;

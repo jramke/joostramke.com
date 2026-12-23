@@ -1,5 +1,6 @@
 // The menu: a Dialog, its panel opened and closed by GSAP. It lives in the layout and stays over
 // client-side navigations.
+import { createHotkeyStore } from '@zag-js/hotkeys';
 import { gsap } from 'gsap';
 import { mount } from 'html-primitives';
 import { Dialog } from 'html-primitives/dialog';
@@ -90,17 +91,19 @@ panel.addEventListener('click', event => {
     if ((event.target as Element).closest('a')) hide();
 });
 
-addEventListener('keydown', event => {
-    // cmd + m would minimize the browser on a mac
-    if (event.shiftKey && event.key.toLowerCase() === 'm') dialog.api.setOpen(!isOpen);
-
-    if (!isOpen || !/^\d$/.test(event.key)) return;
-    const link = panel.querySelector<HTMLElement>(`[data-shortcut="${event.key}"]`);
-    if (!link) return;
-    event.preventDefault();
-    link.focus();
-    link.click();
-});
+// Not `mod`: cmd + m would minimize the browser on a mac.
+createHotkeyStore({ target: document }).register([
+    { id: 'menu', hotkey: 'Shift+M', action: () => dialog.api.setOpen(!isOpen) },
+    ...[...panel.querySelectorAll<HTMLElement>('[data-shortcut]')].map(link => ({
+        id: link.getAttribute('href')!,
+        hotkey: link.dataset.shortcut!,
+        enabled: () => isOpen,
+        action() {
+            link.focus();
+            link.click();
+        },
+    })),
+]);
 
 document.addEventListener('astro:after-swap', () => {
     for (const link of document.querySelectorAll('[data-nav-link]')) {

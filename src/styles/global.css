@@ -86,7 +86,7 @@
     display: inline-grid;
 
     &::after {
-        height: 0;
+        line-height: 0; /* no height, and nothing sticks out of the page */
         visibility: hidden;
         content: attr(data-text);
         font-weight: --value([integer]);
@@ -96,19 +96,43 @@
 @layer base {
     :root {
         --selection-blur-color: var(--color-foreground);
-
-        /* scrims, see https://larsenwork.com/easing-gradients/ */
-        --scrim-out:
-            rgb(255 255 255 / 1) 0%, rgb(255 255 255 / 0.738) 19%, rgb(255 255 255 / 0.541) 34%,
-            rgb(255 255 255 / 0.382) 47%, rgb(255 255 255 / 0.278) 56.5%,
-            rgb(255 255 255 / 0.194) 65%, rgb(255 255 255 / 0.126) 73%,
-            rgb(255 255 255 / 0.075) 80.2%, rgb(255 255 255 / 0.042) 86.1%,
-            rgb(255 255 255 / 0.021) 91%, rgb(255 255 255 / 0.008) 95.2%,
-            rgb(255 255 255 / 0.002) 98.2%, rgb(255 255 255 / 0) 100%;
     }
 
+    /* What shows past the ends of the page: light above it, the color of the footer below. The page
+       itself is painted by `body::before`. */
+    html {
+        @apply bg-background;
+
+        &:has([data-elastic]:not([hidden])) {
+            /* behind the address bar of Safari on iOS, changes halfway, where the page covers it */
+            @supports (animation-timeline: scroll()) {
+                /* longhands: the build would put the timeline into the shorthand, which is invalid */
+                animation-name: overscroll;
+                animation-duration: auto;
+                animation-timing-function: steps(2, jump-none);
+                animation-fill-mode: both;
+                animation-timeline: scroll(root);
+            }
+
+            /* when the page bounces, stands still behind it */
+            &::after {
+                @apply fixed inset-0 -z-1;
+                content: '';
+                background: linear-gradient(
+                    var(--color-background) 50%,
+                    var(--color-foreground) 50%
+                );
+            }
+        }
+    }
     body {
-        @apply bg-background text-foreground;
+        @apply relative isolate text-foreground;
+
+        &::before {
+            /* a pixel short, or it shows as a line below the footer */
+            @apply absolute inset-x-0 top-0 bottom-px -z-20 bg-background;
+            content: '';
+        }
     }
 
     h1,
@@ -282,41 +306,8 @@
     }
 }
 
-/* The page fades out at the edges it can scroll to. */
-@supports (animation-timeline: scroll()) {
-    body::after {
-        @apply pointer-events-none fixed inset-0 z-[5] bg-background/90;
-        content: '';
-        mask:
-            linear-gradient(to bottom, var(--scrim-out)) 50% 0 / 100% 0 no-repeat,
-            linear-gradient(transparent, transparent) 50% 50% / 100% 100% no-repeat,
-            linear-gradient(to top, var(--scrim-out)) 50% 100% / 100% 100px no-repeat;
-        mask-composite: exclude;
-        /* longhands: the shorthand sets a duration of 0s, a scroll timeline needs auto */
-        animation-name: mask-top, mask-bottom;
-        animation-duration: auto;
-        animation-timing-function: linear;
-        animation-fill-mode: both;
-        animation-timeline: scroll(root);
-        animation-range:
-            0 2rem,
-            calc(100% - 2rem) 100%;
-    }
-}
-
-@keyframes mask-top {
+@keyframes overscroll {
     100% {
-        mask-size:
-            100% 100px,
-            100% 100%,
-            100% 100px;
-    }
-}
-@keyframes mask-bottom {
-    100% {
-        mask-size:
-            100% 100px,
-            100% 100%,
-            100% 0;
+        background-color: var(--color-foreground);
     }
 }

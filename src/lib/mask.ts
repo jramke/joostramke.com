@@ -26,6 +26,10 @@ export function bentRect(base: number, bend: Bend) {
     return `M ${base} ${base} C ${left} 0.25 ${left} 0.75 ${base} ${end} C 0.25 ${bottom} 0.75 ${bottom} ${end} ${end} C ${right} 0.75 ${right} 0.25 ${end} ${base} C 0.75 ${top} 0.25 ${top} ${base} ${base} Z`;
 }
 
+const masks = new Map<string, SVGPathElement>();
+const createSvg = <Name extends keyof SVGElementTagNameMap>(name: Name) =>
+    document.createElementNS('http://www.w3.org/2000/svg', name);
+
 /**
  * The path of the `<clipPath>` with this id, created on first use. It stays in the page and is used
  * again after a client-side navigation.
@@ -35,13 +39,21 @@ export function maskPath(
     d: string,
     units: 'objectBoundingBox' | 'userSpaceOnUse' = 'objectBoundingBox'
 ) {
-    if (!document.getElementById(id)) {
-        document.body.insertAdjacentHTML(
-            'beforeend',
-            `<svg height="0" width="0" style="position:absolute"><defs><clipPath id="${id}" clipPathUnits="${units}"><path /></clipPath></defs></svg>`
-        );
+    let path = masks.get(id);
+    if (!path) {
+        const svg = createSvg('svg');
+        svg.setAttribute('width', '0');
+        svg.setAttribute('height', '0');
+        svg.style.position = 'absolute';
+        const clipPath = createSvg('clipPath');
+        clipPath.id = id;
+        clipPath.setAttribute('clipPathUnits', units);
+        path = createSvg('path');
+        clipPath.append(path);
+        svg.append(clipPath);
+        document.body.append(svg);
+        masks.set(id, path);
     }
-    const path = document.querySelector<SVGPathElement>(`#${id} path`)!;
     path.setAttribute('d', d);
     return path;
 }

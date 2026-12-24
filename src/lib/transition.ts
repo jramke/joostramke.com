@@ -1,6 +1,7 @@
 // Client-side navigation: only <main> is swapped, the layout around it keeps its state. The old page
 // blurs out, the new one in, and the thumbnail of a project flies to its page.
 import { swapFunctions } from 'astro:transitions/client';
+import { Markers } from 'html-primitives';
 import { animate } from 'motion';
 import { bendBetween, bendInFlight, bentRect, maskPath, STRAIGHT } from './mask';
 import { flight } from './timing';
@@ -10,7 +11,8 @@ const blurred = { opacity: 0, filter: 'blur(6px)' };
 // the curve of Svelte's `cubicInOut`
 const easing = 'cubic-bezier(0.65, 0, 0.35, 1)';
 
-const getMain = () => document.querySelector('main')!;
+const getMain = (doc = document) => doc.querySelector('main')!;
+const getFooter = (doc = document) => new Markers('footer', 'footer', doc).part('root')!;
 
 let clone: HTMLElement | undefined;
 
@@ -35,9 +37,8 @@ document.addEventListener('astro:before-swap', event => {
         swapFunctions.deselectScripts(newDocument);
         swapFunctions.swapRootAttributes(newDocument);
         swapFunctions.swapHeadElements(newDocument);
-        swapFunctions.swapBodyElement(newDocument.querySelector('main')!, getMain());
-        document.querySelector<HTMLElement>('[data-elastic]')!.hidden =
-            newDocument.querySelector<HTMLElement>('[data-elastic]')!.hidden;
+        swapFunctions.swapBodyElement(getMain(newDocument), getMain());
+        getFooter().hidden = getFooter(newDocument).hidden;
         (document.activeElement as HTMLElement | null)?.blur();
     };
 });

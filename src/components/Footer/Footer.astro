@@ -3,11 +3,17 @@ import signature from '@/assets/signature.png';
 import Select from '@/components/ui/Select/Select.astro';
 import { footerPages, legalPages, socialPages } from '@/lib/site';
 import Link from './Link.astro';
+import { Footer } from './footer';
+
+const footer = Footer.ssr(Astro.locals.collector, { id: 'footer' });
 ---
 
-<div class="relative z-[6]" data-elastic {...Astro.props}>
+<div {...footer.root()} class="relative z-[6]" {...Astro.props}>
     {/* the top 100px are cut off: the edge of the footer bulges into them */}
-    <div class="bg-foreground pt-[100px] text-background [clip-path:inset(100px_0_0)]">
+    <div
+        {...footer.surface()}
+        class="bg-foreground pt-[100px] text-background [clip-path:inset(100px_0_0)]"
+    >
         <footer class="content-grid pt-20" style="--selection-blur-color: var(--color-background)">
             <div class="breakout-lg">
                 <div class="grid grid-cols-2 gap-y-16 md:grid-cols-4">
@@ -74,5 +80,8 @@ import Link from './Link.astro';
 </div>
 
 <script>
-    import './elastic-edge';
+    import { mountAll } from 'html-primitives';
+    import { Footer } from './footer';
+
+    mountAll('footer', ({ props }) => new Footer(props).init());
 </script>

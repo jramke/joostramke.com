@@ -93,11 +93,11 @@
     }
 
     /* the page ends with the footer, except for the gallery */
-    html:has([data-elastic]:not([hidden])) {
+    html:has([data-footer-root]:not([hidden])) {
         --page-end: var(--color-foreground);
     }
     /* the gallery has none, and doesn't bounce */
-    html:has([data-elastic][hidden]) {
+    html:has([data-footer-root][hidden]) {
         overscroll-behavior-y: none;
     }
 

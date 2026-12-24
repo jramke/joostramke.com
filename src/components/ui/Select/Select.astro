@@ -23,7 +23,7 @@ const select = Select.ssr(
     <div {...select.control()}>
         <button
             {...select.trigger()}
-            class="flex cursor-pointer items-center gap-1 rounded-md border border-current/20 py-0.5 pr-1 pl-2 transition-colors hover:border-current/50 data-[state=open]:border-current/50"
+            class="flex cursor-pointer items-center gap-1 rounded-sm transition-colors hover:text-background data-[state=open]:text-background"
         >
             <span {...select.valueText()}>{select.text('valueText', '')}</span>
             <Icon {...select.indicator()} name="chevrons-up-down" class="size-3.5 opacity-65" />

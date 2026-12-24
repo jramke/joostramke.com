@@ -37,7 +37,10 @@ document.addEventListener('astro:before-swap', event => {
     event.swap = () => {
         swapFunctions.deselectScripts(newDocument);
         swapFunctions.swapRootAttributes(newDocument);
+        // torph puts its styles into the head once, the new page doesn't have them
+        const torphStyles = document.head.querySelector('style[data-torph]');
         swapFunctions.swapHeadElements(newDocument);
+        if (torphStyles) document.head.append(torphStyles);
         swapFunctions.swapBodyElement(getMain(newDocument), getMain());
         getFooter().hidden = getFooter(newDocument).hidden;
         (document.activeElement as HTMLElement | null)?.blur();

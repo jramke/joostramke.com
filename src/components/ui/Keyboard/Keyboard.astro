@@ -5,13 +5,12 @@ interface Props {
     key: string;
 }
 
-const kbd =
-    'size-[20px] items-center justify-center rounded-[4.5px] border border-border bg-background text-center leading-[20px] transition-all';
+const kbd = 'min-w-[1ch] items-center justify-center';
 ---
 
 {/* the menu around it has the shortcut setting of the footer, see offcanvas.ts */}
 <span
-    class="flex items-center gap-0.5 text-xs tracking-widest text-foreground group-data-[shortcuts=off]/menu:hidden"
+    class="flex items-center gap-0.5 text-xs text-muted tabular-nums group-data-[shortcuts=off]/menu:hidden"
 >
     <kbd class:list={[kbd, 'hidden group-data-[shortcuts=shift]/menu:flex']}>
         <span class="sr-only">shift</span>

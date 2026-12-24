@@ -1,16 +1,16 @@
 ---
+import { NavigationMenu } from 'html-primitives/navigation-menu';
 import { mainPages } from '@/lib/site';
 import Offcanvas from '@/components/Offcanvas/Offcanvas.astro';
-import { Navigation } from './navigation';
 
-const navigation = Navigation.ssr(Astro.locals.collector, {
+const navigation = NavigationMenu.ssr(Astro.locals.collector, {
     id: 'main',
-    defaultPath: Astro.routePattern,
+    translations: { rootLabel: 'Main' },
 });
 ---
 
 <div class="content-grid">
-    <nav class="breakout-lg">
+    <nav {...navigation.root()} class="breakout-lg">
         <div
             class="pointer-events-none relative z-[7] flex items-center justify-between gap-10 py-8 lg:py-10"
         >
@@ -21,11 +21,14 @@ const navigation = Navigation.ssr(Astro.locals.collector, {
                 Joost Ramke
             </a>
 
-            <ul class="flex gap-4 max-nav:hidden">
+            <ul {...navigation.list()} class="flex gap-4 max-nav:hidden">
                 {mainPages.map(({ href, title, target }) => (
-                    <li>
+                    <li {...navigation.item({ value: href })}>
                         <a
-                            {...navigation.link({ value: href })}
+                            {...navigation.link({
+                                value: href,
+                                current: Astro.routePattern === href,
+                            })}
                             {href}
                             {target}
                             data-no-external-icon
@@ -50,7 +53,23 @@ const navigation = Navigation.ssr(Astro.locals.collector, {
 
 <script>
     import { mountAll } from 'html-primitives';
-    import { Navigation } from './navigation';
+    import { NavigationMenu } from 'html-primitives/navigation-menu';
 
-    mountAll('navigation', ({ props }) => new Navigation(props).init());
+    // it stays over client-side navigations, the server only knows the first page
+    const Navigation = NavigationMenu.withParts({
+        link(props, { args }) {
+            const isCurrent = args.value === location.pathname;
+            return {
+                ...props,
+                'data-current': isCurrent ? '' : undefined,
+                'aria-current': isCurrent ? 'page' : undefined,
+            };
+        },
+    });
+
+    mountAll('navigationMenu', ({ props }) => {
+        const navigation = new Navigation(props).init();
+        document.addEventListener('astro:after-swap', () => navigation.refresh());
+        return navigation;
+    });
 </script>

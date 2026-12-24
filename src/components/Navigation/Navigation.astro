@@ -1,6 +1,6 @@
 ---
 import { NavigationMenu } from 'html-primitives/navigation-menu';
-import { mainPages } from '@/lib/site';
+import { mainPages, site } from '@/lib/site';
 import Offcanvas from '@/components/Offcanvas/Offcanvas.astro';
 
 const navigation = NavigationMenu.ssr(Astro.locals.collector, {
@@ -16,9 +16,11 @@ const navigation = NavigationMenu.ssr(Astro.locals.collector, {
         >
             <a
                 href="/"
-                class="pointer-events-auto flex h-10 items-center rounded-md outline-offset-4 focus-visible:outline-2 focus-visible:outline-foreground"
+                class="group pointer-events-auto flex h-10 items-center rounded-md outline-offset-4 focus-visible:outline-2 focus-visible:outline-foreground"
             >
-                Joost Ramke
+                <span data-text={site.name} class="weight-grow transition-[font-weight]">
+                    <span>{site.name}</span>
+                </span>
             </a>
 
             <ul {...navigation.list()} class="flex gap-4 max-nav:hidden">

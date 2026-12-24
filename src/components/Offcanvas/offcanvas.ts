@@ -141,11 +141,3 @@ mount('select', 'shortcuts', ({ props }) =>
         },
     }).init()
 );
-
-document.addEventListener('astro:after-swap', () => {
-    for (const link of document.querySelectorAll('[data-nav-link]')) {
-        const isCurrent = link.getAttribute('href') === location.pathname;
-        if (isCurrent) link.setAttribute('aria-current', 'page');
-        else link.removeAttribute('aria-current');
-    }
-});

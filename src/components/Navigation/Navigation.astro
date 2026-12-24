@@ -1,6 +1,12 @@
 ---
 import { mainPages } from '@/lib/site';
 import Offcanvas from '@/components/Offcanvas/Offcanvas.astro';
+import { Navigation } from './navigation';
+
+const navigation = Navigation.ssr(Astro.locals.collector, {
+    id: 'main',
+    defaultPath: Astro.routePattern,
+});
 ---
 
 <div class="content-grid">
@@ -19,10 +25,9 @@ import Offcanvas from '@/components/Offcanvas/Offcanvas.astro';
                 {mainPages.map(({ href, title, target }) => (
                     <li>
                         <a
+                            {...navigation.link({ value: href })}
                             {href}
                             {target}
-                            aria-current={Astro.routePattern === href ? 'page' : undefined}
-                            data-nav-link
                             data-no-external-icon
                             class:list={[
                                 'pointer-events-auto relative rounded-lg px-2 py-1.5 outline-none transition-all motion-reduce:transition-none',
@@ -42,3 +47,10 @@ import Offcanvas from '@/components/Offcanvas/Offcanvas.astro';
         <Offcanvas />
     </nav>
 </div>
+
+<script>
+    import { mountAll } from 'html-primitives';
+    import { Navigation } from './navigation';
+
+    mountAll('navigation', ({ props }) => new Navigation(props).init());
+</script>

@@ -2,6 +2,7 @@
 // The slot is the text in the middle of the photos.
 import type { CollectionEntry } from 'astro:content';
 import { Dialog } from 'html-primitives/dialog';
+import { RadioGroup } from 'html-primitives/radio-group';
 import Image from '@/components/ui/Image/Image.astro';
 import { PhotoGrid } from './photo-grid';
 
@@ -25,19 +26,56 @@ const gridAreas = [
 const { collector } = Astro.locals;
 const grid = PhotoGrid.ssr(collector, { id: 'photos' });
 const dialog = Dialog.ssr(collector, { id: 'lightbox', 'aria-label': 'Photo' });
+const view = RadioGroup.ssr(collector, {
+    id: 'photo-view',
+    defaultValue: 'floating',
+    orientation: 'horizontal',
+});
+const views = [
+    { value: 'floating', label: 'Floating' },
+    { value: 'grid', label: 'Grid' },
+];
 ---
 
+{/* It floats on a large screen with a mouse only, see the `floating` variant in global.css. Without a
+    mouse it is always the grid, and below `lg` a list. */}
 <div
     {...grid.root()}
-    class="top-0 left-0 z-[6] flex items-center justify-center overflow-hidden lg:fixed lg:h-screen lg:w-full"
+    class="flex items-center justify-center overflow-x-clip floating:fixed floating:top-0 floating:left-0 floating:z-[6] floating:h-screen floating:w-full floating:overflow-hidden"
 >
     <div
-        class="flex-col items-center justify-center max-lg:mx-auto max-lg:w-full max-lg:px-8 sm:max-lg:max-w-[640px] reading:max-lg:max-w-[697px] lg:flex lg:size-full"
+        class="flex-col items-center justify-center max-lg:mx-auto max-lg:w-full max-lg:px-8 sm:max-lg:max-w-[640px] reading:max-lg:max-w-[697px] lg:flex lg:size-full lg:px-12 floating:px-0"
     >
-        <slot />
+        <div
+            {...grid.intro()}
+            class="lg:flex lg:flex-col lg:items-center lg:gap-6 lg:mb-section-inner floating:mb-0"
+        >
+            <slot />
+            {/* filled like a focused text link, its edge stretches to the other option on hover */}
+            <div
+                {...view.root()}
+                class="group/view flex gap-2 not-any-pointer-fine:hidden max-lg:hidden"
+            >
+                <span {...view.label()} class="sr-only">View</span>
+                <div
+                    {...view.indicator()}
+                    class="top-(--top) h-(--height) w-(--width) transition-[left,width] duration-300 ease-out-cubic before:absolute before:inset-0 before:rounded-md before:bg-foreground before:outline-offset-2 before:outline-foreground before:transition-[left,right] before:duration-150 before:ease-out-cubic group-has-data-focus-visible/view:before:outline-2 group-has-[label:not(:last-child)[data-state=unchecked]:hover]/view:before:-left-1 group-has-[label:last-child[data-state=unchecked]:hover]/view:before:-right-1 data-instant:transition-none motion-reduce:transition-none motion-reduce:before:inset-x-0!"
+                />
+                {views.map(({ value, label }) => (
+                    <label
+                        {...view.item({ value })}
+                        class="relative cursor-pointer rounded-md px-[0.4ch] text-muted transition-colors duration-125 select-none hover:text-foreground data-[state=checked]:text-background data-[state=checked]:data-indicator-pending:bg-foreground"
+                    >
+                        <span {...view.itemText({ value })}>{label}</span>
+                        <input {...view.itemHiddenInput({ value })} />
+                    </label>
+                ))}
+            </div>
+        </div>
+        {/* only the visible part of an image takes the pointer, not the area around it */}
         <div
             {...grid.plane()}
-            class="grid gap-8 opacity-0 max-lg:transform-none! lg:absolute lg:top-1/2 lg:left-1/2 lg:size-[150%] lg:-translate-1/2 lg:grid-cols-[repeat(50,2%)] lg:grid-rows-[repeat(50,2%)] lg:gap-0 lg:p-[60px]"
+            class="pointer-events-none grid gap-8 opacity-0 not-any-pointer-fine:transform-none! in-data-[view=grid]:transform-none! max-lg:transform-none! lg:w-full lg:max-w-[100rem] lg:grid-cols-5 floating:absolute floating:top-1/2 floating:left-1/2 floating:size-[150%] floating:max-w-none floating:-translate-1/2 floating:grid-cols-[repeat(50,2%)] floating:grid-rows-[repeat(50,2%)] floating:gap-0 floating:p-[60px]"
         >
             {Astro.props.photos.map(({ data }, index) => {
                 const value = String(index + 1);
@@ -46,8 +84,8 @@ const dialog = Dialog.ssr(collector, { id: 'lightbox', 'aria-label': 'Photo' });
                         {...dialog.trigger({ value })}
                         {...grid.item({ value })}
                         aria-label={`Open photo ${value}`}
-                        class="relative flex cursor-zoom-in items-center justify-center max-lg:[grid-area:auto]! max-lg:transform-none!"
-                        style={`grid-area: ${gridAreas[index]}`}
+                        class="relative block w-full cursor-zoom-in self-center transition-[scale] duration-300 ease-out-cubic not-any-pointer-fine:transform-none! in-data-[view=grid]:transform-none! hover:scale-104 max-lg:transform-none! floating:[grid-area:var(--area)]"
+                        style={`--area: ${gridAreas[index]}; aspect-ratio: ${data.image.width} / ${data.image.height}`}
                     >
                         <div {...grid.photo({ value })}>
                             <Image
@@ -56,7 +94,7 @@ const dialog = Dialog.ssr(collector, { id: 'lightbox', 'aria-label': 'Photo' });
                                 alt=""
                                 sizes="(min-width: 64rem) 50vw, 100vw"
                                 loading="eager"
-                                class="max-lg:[clip-path:none]!"
+                                class="pointer-events-auto max-lg:[clip-path:none]!"
                             />
                         </div>
                     </button>
@@ -87,7 +125,9 @@ const dialog = Dialog.ssr(collector, { id: 'lightbox', 'aria-label': 'Photo' });
 <script>
     import { getInstance, mergeProps, mountAll } from 'html-primitives';
     import { Dialog } from 'html-primitives/dialog';
+    import { RadioGroup } from 'html-primitives/radio-group';
     import { PhotoGrid } from './photo-grid';
+    import type { View } from './photo-grid.machine';
 
     const Lightbox = Dialog.withParts({
         // the photo grid hides it, once the photo is back
@@ -96,6 +136,13 @@ const dialog = Dialog.ssr(collector, { id: 'lightbox', 'aria-label': 'Photo' });
     });
 
     mountAll('photoGrid', ({ props }) => new PhotoGrid(props).init());
+    mountAll('radioGroup', ({ props }) =>
+        new RadioGroup({
+            ...props,
+            onValueChange: ({ value }) =>
+                getInstance<PhotoGrid>('photoGrid', 'photos')?.api.setView(value as View),
+        }).init()
+    );
     // the only dialog that mounts on its own, the menu does not
     mountAll('dialog', ({ props, part }) => {
         const dialog = new Lightbox({ ...props, initialFocusEl: () => part('content') }).init();

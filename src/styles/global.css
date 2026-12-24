@@ -5,6 +5,15 @@
 @import './weight-grow.css';
 @plugin 'tailwindcss-spring';
 
+/* The floating view of the gallery, only for a large screen (`lg`) with a mouse. */
+@custom-variant floating {
+    @media (width >= 64rem) and (any-pointer: fine) {
+        &:is([data-view='floating'], [data-view='floating'] *) {
+            @slot;
+        }
+    }
+}
+
 @font-face {
     font-family: InterVariable;
     font-style: normal;

@@ -22,7 +22,14 @@ const TILT = 2.86;
 /** How far a photo moves on its own at most, in pixels. */
 const DRIFT = 150;
 
-const parts = createAnatomy('photoGrid', ['root', 'plane', 'item', 'photo', 'lightbox']).build();
+const parts = createAnatomy('photoGrid', [
+    'root',
+    'plane',
+    'item',
+    'photo',
+    'image',
+    'lightbox',
+]).build();
 
 interface PhotoGridSchema {
     state: 'idle' | 'open' | 'returning';
@@ -32,6 +39,8 @@ interface PhotoGridSchema {
     refs: {
         /** The way of that photo: how its sides bend, and its size in the grid relative to the lightbox. */
         way: { bend: Bend; scale: number };
+        /** The mask of that photo, which bends on its own. */
+        openMask: SVGPathElement | null;
     };
     event: EventObject;
     action: string;
@@ -41,19 +50,18 @@ interface PhotoGridSchema {
 
 const getPart = (scope: Scope, part: keyof typeof parts) =>
     scope.query(scope.selector(parts[part]))!;
-const byValue = (scope: Scope, part: 'item' | 'photo', value: string) =>
+const byValue = (scope: Scope, part: 'item' | 'photo' | 'image', value: string) =>
     scope.query(`${scope.selector(parts[part])}[data-value="${value}"]`)!;
 
 /** The place in the grid, the photo and its image. */
 function getOpen({ scope, context }: Params<PhotoGridSchema>) {
     const value = context.get('value')!;
-    const photo = byValue(scope, 'photo', value);
-    return { item: byValue(scope, 'item', value), photo, image: photo.querySelector('img')! };
+    return {
+        item: byValue(scope, 'item', value),
+        photo: byValue(scope, 'photo', value),
+        image: byValue(scope, 'image', value) as HTMLImageElement,
+    };
 }
-
-const gridMask = () => maskPath('photo-mask', bentRect(BASE, STRAIGHT));
-// the open photo bends on its own
-const openMask = () => document.querySelector<SVGPathElement>('#photo-mask-open path')!;
 
 /** From the middle of the lightbox to the middle of the place in the grid. */
 function getWayBack(params: Params<PhotoGridSchema>) {
@@ -68,7 +76,7 @@ export const machine = createMachine<PhotoGridSchema>({
     context: ({ bindable }) => ({
         value: bindable<string | null>(() => ({ defaultValue: null })),
     }),
-    refs: () => ({ way: { bend: STRAIGHT, scale: 1 } }),
+    refs: () => ({ way: { bend: STRAIGHT, scale: 1 }, openMask: null }),
     initialState: () => 'idle',
     entry: ['reveal'],
     effects: ['followPointer'],
@@ -127,12 +135,22 @@ export const machine = createMachine<PhotoGridSchema>({
             flyIn(params) {
                 const { bend, scale } = params.refs.get('way');
                 const { x, y } = getWayBack(params);
-                bendInFlight(openMask(), { rest: BASE, base: BASE_MOVING, bend, turn: 0.11 });
+                bendInFlight(params.refs.get('openMask')!, {
+                    rest: BASE,
+                    base: BASE_MOVING,
+                    bend,
+                    turn: 0.11,
+                });
                 animate(getOpen(params).photo, { x: [x, 0], y: [y, 0], scale: [scale, 1] }, flight);
             },
             turnAround(params) {
                 const { bend } = params.refs.get('way');
-                bendInFlight(openMask(), { rest: BASE, base: BASE_MOVING, bend, turn: 0.11 });
+                bendInFlight(params.refs.get('openMask')!, {
+                    rest: BASE,
+                    base: BASE_MOVING,
+                    bend,
+                    turn: 0.11,
+                });
                 animate(getOpen(params).photo, { x: 0, y: 0, scale: 1 }, flight);
             },
             /** Puts the photo back into the grid. */
@@ -148,12 +166,12 @@ export const machine = createMachine<PhotoGridSchema>({
             },
         },
         effects: {
-            followPointer({ scope, state }) {
+            followPointer({ scope, state, refs }) {
                 const root = getPart(scope, 'root');
                 const plane = getPart(scope, 'plane');
-                const mask = gridMask();
-                maskPath('photo-mask-open', bentRect(BASE, STRAIGHT));
-                for (const image of plane.querySelectorAll('img')) {
+                const mask = maskPath('photo-mask', bentRect(BASE, STRAIGHT));
+                refs.set('openMask', maskPath('photo-mask-open', bentRect(BASE, STRAIGHT)));
+                for (const image of scope.queryAll(scope.selector(parts.image))) {
                     image.style.clipPath = 'url(#photo-mask)';
                 }
 
@@ -219,7 +237,12 @@ export const machine = createMachine<PhotoGridSchema>({
                     right: -bend.right / 2,
                     top: -bend.top / 2,
                 };
-                bendInFlight(openMask(), { rest: BASE, base: BASE_MOVING, bend: back, turn: 0.21 });
+                bendInFlight(params.refs.get('openMask')!, {
+                    rest: BASE,
+                    base: BASE_MOVING,
+                    bend: back,
+                    turn: 0.21,
+                });
 
                 let isLeft = false;
                 const flying = animate(
@@ -253,6 +276,8 @@ export function connect(
             normalize.element({ ...parts.item.attrs(scope.id), 'data-value': value }),
         getPhotoProps: ({ value }: { value: string }) =>
             normalize.element({ ...parts.photo.attrs(scope.id), 'data-value': value }),
+        getImageProps: ({ value }: { value: string }) =>
+            normalize.element({ ...parts.image.attrs(scope.id), 'data-value': value }),
         // in view until the photo is back, longer than the dialog is open
         getLightboxProps: () =>
             normalize.element({ ...parts.lightbox.attrs(scope.id), hidden: state.matches('idle') }),

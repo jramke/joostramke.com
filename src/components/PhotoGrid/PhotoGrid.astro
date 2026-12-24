@@ -51,6 +51,7 @@ const dialog = Dialog.ssr(collector, { id: 'lightbox', 'aria-label': 'Photo' });
                     >
                         <div {...grid.photo({ value })}>
                             <Image
+                                {...grid.image({ value })}
                                 src={data.image}
                                 alt=""
                                 sizes="(min-width: 64rem) 50vw, 100vw"

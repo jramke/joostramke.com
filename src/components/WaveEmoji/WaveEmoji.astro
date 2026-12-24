@@ -8,7 +8,8 @@ const emoji = WaveEmoji.ssr(Astro.locals.collector, {});
 <img
     {...emoji.root()}
     src={wave.src}
-    class="-mt-[5px] ml-1 inline-block size-6 origin-[55%_90%]"
+    draggable="false"
+    class="-mt-1 ml-0.5 inline-block size-5 origin-[55%_90%] touch-manipulation select-none"
     alt="Waving emoji"
 />
 

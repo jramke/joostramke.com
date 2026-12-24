@@ -56,7 +56,7 @@ const dialog = Dialog.ssr(
         class="relative size-full after:absolute after:top-0 after:left-[calc(100%-1px)] after:h-full after:w-[100px] after:bg-background"
     >
         <nav
-            class="flex h-full flex-col justify-between px-8 py-28 pb-14 md:py-36 lg:px-10 lg:py-48 lg:pl-4"
+            class="flex h-full flex-col justify-between transition-opacity duration-200 ease-out-cubic group-data-[state=closed]/menu:opacity-0 px-8 py-28 pb-14 md:py-36 lg:px-10 lg:py-48 lg:pl-4"
         >
             <div>
                 <span
@@ -64,7 +64,8 @@ const dialog = Dialog.ssr(
                     style="--amount: 1rem"
                     >Navigation</span
                 >
-                <ul class="space-y-3">
+                {/* padding and no gap: the pointer is always on a link */}
+                <ul class="-my-1.5">
                     {offcanvasPages.map(({ href, title, target }, index) => (
                         <li>
                             <a
@@ -72,7 +73,7 @@ const dialog = Dialog.ssr(
                                 {href}
                                 {target}
                                 data-no-external-icon
-                                class="group flex animate-fade-in-left items-center justify-between gap-3"
+                                class="group flex animate-fade-in-left items-center justify-between gap-3 py-1.5"
                                 style={`--delay: ${index * 0.02}s; --amount: 3rem`}
                             >
                                 <span data-text={title} class="weight-grow transition-all">

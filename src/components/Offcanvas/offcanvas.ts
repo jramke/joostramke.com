@@ -91,39 +91,19 @@ panel.addEventListener('click', event => {
     if ((event.target as Element).closest('a')) dialog.api.setOpen(false);
 });
 
-const shortcuts = [
-    {
+const hotkeys = createHotkeyStore({ target: document });
+
+/** `M` opens and closes the menu, alone or with shift. */
+function applyShortcutMode(mode: string) {
+    hotkeys.unregister('menu');
+    if (mode === 'off') return;
+    hotkeys.register({
         id: 'menu',
-        hotkey: 'M',
+        hotkey: mode === 'shift' ? 'Shift+M' : 'M',
         action: () => dialog.api.setOpen(!isOpen),
         // once per press, also when the key is held
         options: { requireReset: true },
-    },
-    ...dialog.parts('link').map(link => ({
-        id: link.getAttribute('href')!,
-        hotkey: link.dataset.shortcut!,
-        enabled: () => isOpen,
-        action() {
-            link.focus();
-            link.click();
-        },
-    })),
-];
-const hotkeys = createHotkeyStore({ target: document });
-
-function applyShortcutMode(mode: string) {
-    for (const { id } of shortcuts) hotkeys.unregister(id);
-    if (mode !== 'off') {
-        const prefix = mode === 'shift' ? 'Shift+' : '';
-        hotkeys.register(
-            shortcuts.map(shortcut => ({
-                ...shortcut,
-                hotkey: prefix + shortcut.hotkey,
-            }))
-        );
-    }
-    // the keys next to the links
-    panel.dataset.shortcuts = mode;
+    });
 }
 
 const STORAGE_KEY = 'shortcuts';

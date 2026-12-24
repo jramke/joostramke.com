@@ -2,7 +2,6 @@
 import { Dialog } from 'html-primitives/dialog';
 import EmailLink from '@/components/EmailLink/EmailLink.astro';
 import { offcanvasPages, pages, socialPages } from '@/lib/site';
-import Keyboard from '@/components/ui/Keyboard/Keyboard.astro';
 
 const dialog = Dialog.ssr(
     Astro.locals.collector,
@@ -45,7 +44,6 @@ const dialog = Dialog.ssr(
 
 <div
     {...dialog.content()}
-    data-shortcuts="single"
     class="group/menu fixed top-0 right-0 z-[51] h-screen w-[500px] max-w-[100vw] translate-x-[calc(var(--x)*(1%+1px))] bg-background outline-none [--x:100]"
 >
     <div
@@ -69,21 +67,15 @@ const dialog = Dialog.ssr(
                     {offcanvasPages.map(({ href, title, target }, index) => (
                         <li>
                             <a
-                                {...dialog.part('link', { shortcut: index + 1 })}
                                 {href}
                                 {target}
                                 data-no-external-icon
-                                class="group flex animate-fade-in-left items-center justify-between gap-3 py-1.5"
+                                class="group flex animate-fade-in-left py-1.5"
                                 style={`--delay: ${index * 0.02}s; --amount: 3rem`}
                             >
                                 <span data-text={title} class="weight-grow transition-all">
                                     <span>{title}</span>
                                 </span>
-                                <span
-                                    aria-hidden="true"
-                                    class="h-px w-full bg-border transition-colors group-hover:bg-foreground/50 group-focus-visible:bg-foreground/50"
-                                />
-                                <Keyboard key={String(index + 1)} />
                             </a>
                         </li>
                     ))}

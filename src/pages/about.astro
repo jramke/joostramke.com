@@ -1,10 +1,10 @@
 ---
 import me from '@/assets/me.jpg';
+import Age from '@/components/Age/Age.astro';
 import Arrow from '@/components/ui/Arrow/Arrow.astro';
 import Image from '@/components/ui/Image/Image.astro';
 import Layout from '@/layouts/Layout.astro';
 import { pages } from '@/lib/site';
-import { getAge } from '@/lib/utils';
 ---
 
 <Layout title="About">
@@ -12,11 +12,11 @@ import { getAge } from '@/lib/utils';
         <div class="content-grid prose">
             <h1>About me</h1>
             <p>
-                I'm Joost Ramke a <span data-age>{getAge()}</span> years old Design Engineer
-                passionate about building digital experiences that seamlessly blend form and
-                function. At <a href="https://weareslim.de" target="_blank">weareslim</a>, I'm
-                dedicated to pushing the boundaries of design and development to create innovative
-                solutions that solve real-world problems.
+                I'm Joost Ramke a <Age /> years old Design Engineer passionate about building
+                digital experiences that seamlessly blend form and function. At
+                <a href="https://weareslim.de" target="_blank">weareslim</a>, I'm dedicated to
+                pushing the boundaries of design and development to create innovative solutions that
+                solve real-world problems.
             </p>
 
             <div class="flex items-center gap-9">
@@ -73,14 +73,4 @@ import { getAge } from '@/lib/utils';
             </p>
         </div>
     </section>
-
-    <script>
-        import { getAge } from '@/lib/utils';
-
-        // the page may have been built before the last birthday
-        document.addEventListener('astro:page-load', () => {
-            const age = document.querySelector('[data-age]');
-            if (age) age.textContent = String(getAge());
-        });
-    </script>
 </Layout>

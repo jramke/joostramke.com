@@ -1,0 +1,14 @@
+---
+// My age. The page may have been built before the last birthday, so the inline script writes it again
+// before the first paint. It gets the source of this function, which can't use anything around it.
+function getAge() {
+    const now = new Date();
+    const year = now.getFullYear();
+    const hadBirthday = now >= new Date(year, 7, 2);
+    return year - 2001 - (hadBirthday ? 0 : 1);
+}
+const script = `document.currentScript.previousElementSibling.textContent = (${getAge})()`;
+---
+
+<span>{getAge()}</span>
+<script is:inline data-astro-rerun set:html={script} />

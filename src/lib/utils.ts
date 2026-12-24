@@ -6,7 +6,3 @@ export function clamp(value: number, min: number, max: number) {
 export function speed(delta: number, max: number) {
     return (100 / max) * clamp(delta, -max, max);
 }
-
-export function getAge() {
-    return Math.floor((Date.now() - new Date('2001-08-02').getTime()) / 3.15576e10);
-}

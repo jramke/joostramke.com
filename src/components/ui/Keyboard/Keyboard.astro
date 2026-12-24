@@ -6,14 +6,16 @@ interface Props {
 }
 
 const kbd =
-    'flex size-[20px] items-center justify-center rounded-[4.5px] border border-border bg-background text-center leading-[20px] transition-all';
+    'size-[20px] items-center justify-center rounded-[4.5px] border border-border bg-background text-center leading-[20px] transition-all';
 ---
 
-{/* offcanvas.ts shows what the shortcut setting in the footer says */}
-<span data-keyboard class="flex items-center gap-0.5 text-xs tracking-widest text-foreground">
-    <kbd data-keyboard-shift hidden class={kbd}>
+{/* the menu around it has the shortcut setting of the footer, see offcanvas.ts */}
+<span
+    class="flex items-center gap-0.5 text-xs tracking-widest text-foreground group-data-[shortcuts=off]/menu:hidden"
+>
+    <kbd class:list={[kbd, 'hidden group-data-[shortcuts=shift]/menu:flex']}>
         <span class="sr-only">shift</span>
         <Icon name="arrow-big-up" class="size-[15px]" />
     </kbd>
-    <kbd class={kbd}>{Astro.props.key}</kbd>
+    <kbd class:list={[kbd, 'flex']}>{Astro.props.key}</kbd>
 </span>

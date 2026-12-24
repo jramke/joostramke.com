@@ -36,7 +36,7 @@ const dialog = mount('dialog', 'nav', ({ props, part }) =>
 const panel = dialog.part('content')!;
 const toggleButton = dialog.part('trigger')!;
 const toggleText = new TextMorph({
-    element: toggleButton.querySelector<HTMLElement>('[data-toggle-text]')!,
+    element: dialog.part('toggleText')!,
 });
 toggleText.update('menu');
 
@@ -45,7 +45,7 @@ const x = motionValue(100);
 /** How far its edge caves in, 0 to 1. */
 const bend = motionValue(0);
 styleEffect(panel, { '--x': x });
-const closeEdge = document.querySelector('#offcanvas-mask-close path')!;
+const closeEdge = dialog.part<SVGPathElement>('closeEdge')!;
 const curve = mix(FLAT, CURVED);
 bend.on('change', amount => closeEdge.setAttribute('d', curve(amount)));
 
@@ -93,7 +93,7 @@ const shortcuts = [
         // once per press, also when the key is held
         options: { requireReset: true },
     },
-    ...[...panel.querySelectorAll<HTMLElement>('[data-shortcut]')].map(link => ({
+    ...dialog.parts('link').map(link => ({
         id: link.getAttribute('href')!,
         hotkey: link.dataset.shortcut!,
         enabled: () => isOpen,
@@ -113,10 +113,8 @@ function applyShortcutMode(mode: string) {
             shortcuts.map(shortcut => ({ ...shortcut, hotkey: prefix + shortcut.hotkey }))
         );
     }
-    for (const keyboard of document.querySelectorAll<HTMLElement>('[data-keyboard]')) {
-        keyboard.hidden = mode === 'off';
-        keyboard.querySelector<HTMLElement>('[data-keyboard-shift]')!.hidden = mode !== 'shift';
-    }
+    // the keys next to the links
+    panel.dataset.shortcuts = mode;
 }
 
 const STORAGE_KEY = 'shortcuts';

@@ -21,7 +21,7 @@ const dialog = Dialog.ssr(
     >
         {/* the wider one of its two texts keeps the room */}
         <span data-text="menu" class="weight-grow weight-grow-end transition-[font-weight]">
-            <span data-toggle-text>menu</span>
+            <span {...dialog.part('toggleText')}>menu</span>
         </span>
     </button>
 </div>
@@ -38,14 +38,15 @@ const dialog = Dialog.ssr(
             <path d="M 1 0 C -0.333 0.25 -0.333 0.75 1 1 L 1 1 L 1 0 Z"></path>
         </clipPath>
         <clipPath id="offcanvas-mask-close" clipPathUnits="objectBoundingBox">
-            <path d="M 0 0 C 0 0.25 0 0.75 0 1 L 1 1 L 1 0 Z"></path>
+            <path {...dialog.part('closeEdge')} d="M 0 0 C 0 0.25 0 0.75 0 1 L 1 1 L 1 0 Z"></path>
         </clipPath>
     </defs>
 </svg>
 
 <div
     {...dialog.content()}
-    class="fixed top-0 right-0 z-[51] h-screen w-[500px] max-w-[100vw] translate-x-[calc(var(--x)*1%+var(--open-width)*2)] bg-background outline-none [--close-width:100px] [--open-width:100px] [--x:100]"
+    data-shortcuts="single"
+    class="group/menu fixed top-0 right-0 z-[51] h-screen w-[500px] max-w-[100vw] translate-x-[calc(var(--x)*1%+var(--open-width)*2)] bg-background outline-none [--close-width:100px] [--open-width:100px] [--x:100]"
 >
     <div
         class="absolute top-0 left-[calc(-1*var(--open-width)-var(--close-width)+1px)] h-full w-(--open-width) bg-background [clip-path:url(#offcanvas-mask-open)]"
@@ -70,9 +71,9 @@ const dialog = Dialog.ssr(
                     {offcanvasPages.map(({ href, title, target }, index) => (
                         <li>
                             <a
+                                {...dialog.part('link', { shortcut: index + 1 })}
                                 {href}
                                 {target}
-                                data-shortcut={index + 1}
                                 data-no-external-icon
                                 class="group flex animate-fade-in-left items-center justify-between gap-3 hover:[&_kbd]:bg-white"
                                 style={`--delay: ${index * 0.02}s; --amount: 3rem`}

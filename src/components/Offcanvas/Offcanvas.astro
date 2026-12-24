@@ -23,7 +23,7 @@ const dialog = Dialog.ssr(
     >
         {/* the wider one of its two texts keeps the room */}
         <span data-text="menu" class="weight-grow weight-grow-end transition-[font-weight]">
-            <span {...dialog.part('toggleText')}>menu</span>
+            <span data-nav-toggle-text>menu</span>
         </span>
     </button>
 </div>
@@ -37,7 +37,7 @@ const dialog = Dialog.ssr(
 <svg height="0" width="0" class="absolute">
     <defs>
         <clipPath id="offcanvas-mask" clipPathUnits="objectBoundingBox">
-            <path {...dialog.part('edge')}></path>
+            <path data-nav-edge></path>
         </clipPath>
     </defs>
 </svg>

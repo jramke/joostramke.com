@@ -1,7 +1,6 @@
 // Client-side navigation: only <main> is swapped, the layout around it keeps its state. The old page
 // blurs out, the new one in, and the thumbnail of a project flies to its page.
 import { swapFunctions } from 'astro:transitions/client';
-import { Markers } from 'html-primitives';
 import { animate } from 'motion';
 import { bendBetween, bendInFlight, bentRect, maskPath, STRAIGHT } from './mask';
 import { flight } from './timing';
@@ -12,10 +11,10 @@ const blurred = { opacity: 0, filter: 'blur(6px)' };
 const easing = 'cubic-bezier(0.65, 0, 0.35, 1)';
 
 const getMain = (doc = document) => doc.querySelector('main')!;
-const getFooter = (doc = document) => new Markers('footer', 'footer', doc).part('root')!;
+const getFooter = (doc = document) => doc.querySelector<HTMLElement>('[data-footer-root]')!;
 
-/** The copy on its way, and the markers of the thumbnail: `source` in a list, `target` on its page. */
-let flying: { clone: HTMLElement; thumbnail: Markers } | undefined;
+/** The copy on its way, and the slug of its project. */
+let flying: { clone: HTMLElement; slug: string } | undefined;
 
 document.addEventListener('astro:before-preparation', event => {
     const slug = event.to.pathname.match(/^\/projects\/([^/]+)$/)?.[1];
@@ -52,12 +51,15 @@ document.addEventListener('astro:after-swap', () => {
     void landThumbnail();
 });
 
+/** The thumbnail of a project: `source` in a list, `target` on its page. */
+const findThumbnail = (role: 'source' | 'target', slug: string) =>
+    document.querySelector<HTMLElement>(`[data-thumbnail-${role}="${CSS.escape(slug)}"]`);
+
 /** Puts a copy of the thumbnail over it, outside of <main>. */
 function liftThumbnail(slug: string) {
     flying?.clone.remove();
     flying = undefined;
-    const thumbnail = new Markers('thumbnail', slug);
-    const source = thumbnail.part('source');
+    const source = findThumbnail('source', slug);
     if (!source?.checkVisibility()) return;
 
     // a new element around the image: a copy of the thumbnail would keep its place and be hidden
@@ -67,15 +69,15 @@ function liftThumbnail(slug: string) {
     place(clone, source.getBoundingClientRect());
     document.body.append(clone);
     source.style.display = 'none';
-    flying = { clone, thumbnail };
+    flying = { clone, slug };
 }
 
 /** Moves the copy to where the new page has the thumbnail, bending its sides on the way. */
 async function landThumbnail() {
     if (!flying) return;
-    const { clone, thumbnail } = flying;
+    const { clone, slug } = flying;
     flying = undefined;
-    const target = thumbnail.part('target');
+    const target = findThumbnail('target', slug);
     if (!target) return clone.remove();
 
     target.classList.add('targeting');

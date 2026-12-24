@@ -38,7 +38,7 @@ const dialog = mount('dialog', 'nav', ({ props, part }) =>
 const panel = dialog.part('content')!;
 const toggleButton = dialog.part('trigger')!;
 const toggleText = new TextMorph({
-    element: dialog.part('toggleText')!,
+    element: document.querySelector<HTMLElement>('[data-nav-toggle-text]')!,
 });
 toggleText.update('menu');
 
@@ -47,7 +47,7 @@ toggleText.update('menu');
 const x = motionValue(100);
 /** How far the edge is ahead of the panel, -1 to 1: it bends with the speed. */
 const bend = springValue<number>(0, { stiffness: 500, damping: 42 });
-const edge = dialog.part<SVGPathElement>('edge')!;
+const edge = document.querySelector<SVGPathElement>('[data-nav-edge]')!;
 const drawEdge = (amount: number) => {
     const middle = 0.5 - amount * 0.667;
     edge.setAttribute('d', `M 1 0 L 0.5 0 C ${middle} 0.25 ${middle} 0.75 0.5 1 L 1 1 Z`);

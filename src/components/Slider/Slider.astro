@@ -37,8 +37,8 @@ const slider = Slider.ssr(Astro.locals.collector, {});
                         {/* `after` makes the title below the image a part of the link */}
                         {/* not the link itself: it would move away from a pointer at its bottom edge */}
                         <div
-                            class="size-full transition-[translate] duration-200 ease-out-cubic group-hover/link:motion-safe:-translate-y-[5px] group-focus-visible/link:motion-safe:-translate-y-[5px]"
-                            data-flip-id={`thumbnail-${id}`}
+                            class="size-full [clip-path:url(#slider-mask)] transition-[translate] duration-200 ease-out-cubic group-hover/link:motion-safe:-translate-y-[5px] group-focus-visible/link:motion-safe:-translate-y-[5px]"
+                            data-thumbnail-source={id}
                         >
                             <Image
                                 src={data.thumbnail}

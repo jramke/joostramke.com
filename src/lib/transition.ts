@@ -14,7 +14,8 @@ const easing = 'cubic-bezier(0.65, 0, 0.35, 1)';
 const getMain = (doc = document) => doc.querySelector('main')!;
 const getFooter = (doc = document) => new Markers('footer', 'footer', doc).part('root')!;
 
-let clone: HTMLElement | undefined;
+/** The copy on its way, and the markers of the thumbnail: `source` in a list, `target` on its page. */
+let flying: { clone: HTMLElement; thumbnail: Markers } | undefined;
 
 document.addEventListener('astro:before-preparation', event => {
     const slug = event.to.pathname.match(/^\/projects\/([^/]+)$/)?.[1];
@@ -50,47 +51,47 @@ document.addEventListener('astro:after-swap', () => {
 
 /** Puts a copy of the thumbnail over it, outside of <main>. */
 function liftThumbnail(slug: string) {
-    clone?.remove();
-    clone = undefined;
-    const thumbnail = document.querySelector<HTMLElement>(
-        `[data-flip-id="thumbnail-${CSS.escape(slug)}"]:not(.flip-target)`
-    );
-    if (!thumbnail?.checkVisibility()) return;
+    flying?.clone.remove();
+    flying = undefined;
+    const thumbnail = new Markers('thumbnail', slug);
+    const source = thumbnail.part('source');
+    if (!source?.checkVisibility()) return;
 
     // a new element around the image: a copy of the thumbnail would keep its place and be hidden
-    clone = document.createElement('div');
+    const clone = document.createElement('div');
     clone.className = 'flip-clone fixed';
-    clone.append(...[...thumbnail.childNodes].map(node => node.cloneNode(true)));
-    place(clone, thumbnail.getBoundingClientRect());
+    clone.append(...[...source.childNodes].map(node => node.cloneNode(true)));
+    place(clone, source.getBoundingClientRect());
     document.body.append(clone);
-    thumbnail.style.display = 'none';
+    source.style.display = 'none';
+    flying = { clone, thumbnail };
 }
 
 /** Moves the copy to where the new page has the thumbnail, bending its sides on the way. */
 async function landThumbnail() {
-    const flying = clone;
-    clone = undefined;
     if (!flying) return;
-    const target = document.querySelector('.flip-target');
-    if (!target) return flying.remove();
+    const { clone, thumbnail } = flying;
+    flying = undefined;
+    const target = thumbnail.part('target');
+    if (!target) return clone.remove();
 
     target.classList.add('targeting');
-    const from = flying.getBoundingClientRect();
+    const from = clone.getBoundingClientRect();
     const to = target.getBoundingClientRect();
     // from here on it scrolls with the new page
-    flying.classList.replace('fixed', 'absolute');
+    clone.classList.replace('fixed', 'absolute');
     from.y += scrollY;
     to.y += scrollY;
-    place(flying, from);
+    place(clone, from);
 
     const mask = maskPath('flip-mask', bentRect(0, STRAIGHT));
-    flying.style.clipPath = 'url(#flip-mask)';
+    clone.style.clipPath = 'url(#flip-mask)';
     bendInFlight(mask, { rest: 0, base: 0.08, bend: bendBetween(from, to), turn: 0.1 });
 
     const { left, top, width, height } = to;
-    await animate(flying, { left, top, width, height }, flight);
+    await animate(clone, { left, top, width, height }, flight);
     target.classList.remove('targeting');
-    flying.remove();
+    clone.remove();
 }
 
 function place({ style }: HTMLElement, { left, top, width, height }: DOMRect) {

@@ -157,9 +157,6 @@ export const machine = createMachine<SliderSchema>({
             bendWithSpeed({ scope, state }) {
                 const list = getList(scope);
                 const mask = maskPath('slider-mask', FLAT);
-                for (const image of list.querySelectorAll<HTMLElement>('[data-flip-id]')) {
-                    image.style.clipPath = 'url(#slider-mask)';
-                }
 
                 const bend = trail();
                 bend.on('change', amount => {
@@ -199,6 +196,7 @@ export const machine = createMachine<SliderSchema>({
             },
             /** It fades in once every image is there. */
             loadImages({ scope, send }) {
+                // no part: the copy that flies to a project would have its marker, and keep this alive
                 const images = [...getList(scope).querySelectorAll('img')];
                 void Promise.all([
                     new Promise(resolve => setTimeout(resolve, 400)),

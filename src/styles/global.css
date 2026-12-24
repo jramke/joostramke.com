@@ -273,7 +273,7 @@
     }
 
     /* The thumbnail that flies from a list to the page of its project, see lib/transition.ts. */
-    .flip-target.targeting {
+    [data-thumbnail-target].targeting {
         opacity: 0;
     }
     .flip-clone * {

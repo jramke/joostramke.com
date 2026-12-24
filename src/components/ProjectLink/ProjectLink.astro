@@ -33,7 +33,7 @@ const link = ProjectLink.ssr(Astro.locals.collector, {});
     {/* without hover it never shows, so it doesn't fly to the project either */}
     <div
         {...link.image()}
-        data-flip-id={`thumbnail-${id}`}
+        data-thumbnail-source={id}
         class="pointer-events-none absolute top-0 left-0 z-1 aspect-[0.9] w-[250px] opacity-0 transition-opacity duration-150 [clip-path:url(#hover-mask)] data-[state=visible]:opacity-100 [@media(hover:none)]:hidden"
     >
         <Image

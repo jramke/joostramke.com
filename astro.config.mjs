@@ -11,6 +11,5 @@ export default defineConfig({
     // the default drops the space at a line break before an inline element, which prose is full of
     compressHTML: true,
     integrations: [mdx()],
-    redirects: { '/crafts': 'https://crafts.joostramke.com' },
     vite: { plugins: [tailwindcss()] },
 });

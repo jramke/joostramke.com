@@ -1,0 +1,20 @@
+---
+import { ElasticDiv } from './elastic-div';
+
+const box = ElasticDiv.ssr(Astro.locals.collector, {});
+---
+
+{/* the background is larger than the box, the mask of its edges cuts it */}
+<div
+    {...box.root()}
+    class="relative isolate grid size-40 place-items-center text-background [clip-path:url(#elastic-div-mask)] before:absolute before:-inset-1/2 before:-z-1 before:bg-foreground"
+>
+    <slot />
+</div>
+
+<script>
+    import { mountAll } from 'html-primitives';
+    import { ElasticDiv } from './elastic-div';
+
+    mountAll('elasticDiv', ({ props }) => new ElasticDiv(props).init());
+</script>

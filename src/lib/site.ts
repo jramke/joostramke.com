@@ -17,7 +17,7 @@ export interface Page {
 export const pages = {
     home: { href: '/', title: 'Home' },
     projects: { href: '/projects', title: 'Projects' },
-    crafts: { href: 'https://crafts.joostramke.com', title: 'Crafts', target: '_blank' },
+    crafts: { href: '/crafts', title: 'Crafts' },
     gallery: { href: '/gallery', title: 'Gallery' },
     about: { href: '/about', title: 'About' },
     cv: { href: 'https://cv.joostramke.com', title: 'CV', target: '_blank' },

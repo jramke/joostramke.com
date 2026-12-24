@@ -1,0 +1,53 @@
+---
+import Craft from '@/components/crafts/Craft.astro';
+import ElasticDiv from '@/components/crafts/ElasticDiv/ElasticDiv.astro';
+import MagneticButton from '@/components/crafts/MagneticButton/MagneticButton.astro';
+import SafetyTriangle from '@/components/crafts/SafetyTriangle/SafetyTriangle.astro';
+import WaterSlider from '@/components/crafts/WaterSlider/WaterSlider.astro';
+import Layout from '@/layouts/Layout.astro';
+---
+
+<Layout title="Crafts">
+    <section>
+        <div class="content-grid prose">
+            <h1>Crafts</h1>
+            <p>
+                My experimental UI laboratory. A collection of user interfaces, components and
+                explorations, that seamlessly blend form and function.
+            </p>
+        </div>
+        <div class="mt-section-inner space-y-section">
+            <Craft title="Elastic Div" date={new Date('2024-12-01')} folder="ElasticDiv">
+                <Fragment slot="text">
+                    A normal div with elastic bouncy edges that stick to the mouse as you move past
+                    the edges.
+                </Fragment>
+                <ElasticDiv>I'm elastic!</ElasticDiv>
+            </Craft>
+            <Craft
+                title="Safety Triangle Menu"
+                date={new Date('2024-04-01')}
+                folder="SafetyTriangle"
+            >
+                <Fragment slot="text">
+                    Predictive dropdown menu with visual safety indicators for smoother UX while
+                    navigating through the nested menu items.
+                </Fragment>
+                <SafetyTriangle />
+            </Craft>
+            <Craft title="Water Slider" date={new Date('2023-05-01')} folder="WaterSlider">
+                <Fragment slot="text">
+                    Image slider with water ripple transition and dynamic fluid indicator dots.
+                </Fragment>
+                <WaterSlider />
+            </Craft>
+            <Craft title="Magnetic Button" date={new Date('2023-01-01')} folder="MagneticButton">
+                <Fragment slot="text">
+                    A button that attracts magnetically to the mouse when hovering in the near or
+                    above and snaps back to its default position on leave.
+                </Fragment>
+                <MagneticButton>I'm magnetic!</MagneticButton>
+            </Craft>
+        </div>
+    </section>
+</Layout>

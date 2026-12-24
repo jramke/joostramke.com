@@ -1,0 +1,85 @@
+---
+import { getImage } from 'astro:assets';
+import Icon from '@/components/ui/Icon/Icon.astro';
+import displacement from './displacement.jpg';
+import diver from './images/1.jpg';
+import pool from './images/2.jpg';
+import swimmers from './images/3.jpg';
+import { WaterSlider } from './water-slider';
+
+const slides = [
+    { image: diver, alt: 'A diver with fins floating below the surface of the sea' },
+    { image: pool, alt: 'A pool with a wooden deck, sun loungers and a parasol' },
+    { image: swimmers, alt: 'Swimmers racing in the lanes of a pool' },
+];
+const getUrl = async (src: ImageMetadata, width: number) =>
+    (await getImage({ src, width, format: 'webp' })).src;
+
+const slider = WaterSlider.ssr(Astro.locals.collector, {
+    slides: await Promise.all(
+        slides.map(async ({ image, alt }) => ({ src: await getUrl(image, image.width), alt }))
+    ),
+    displacement: await getUrl(displacement, displacement.width),
+});
+const first = await getUrl(diver, diver.width);
+
+const button =
+    'group rounded-md border border-border bg-background p-1.5 ring-foreground outline-none focus-visible:ring-2';
+const dot = 'size-3.5 rounded-full transition-colors delay-500 duration-500 ease-in-out';
+---
+
+<div {...slider.root()}>
+    <div class="flex items-center justify-center gap-3 reading:gap-4">
+        <button {...slider.prevTrigger()} class={button}>
+            <Icon
+                name="chevron-left"
+                class="size-4 transition-transform group-hover:-translate-x-0.5 group-focus-visible:-translate-x-0.5"
+            />
+        </button>
+        {/* the first image is there before the canvas is, and without WebGL. Important: pixi rounds the size
+            down, and it would show below the canvas. */}
+        <div class="relative aspect-[3/2] w-[200px] overflow-hidden rounded-lg reading:w-[350px]">
+            <img src={first} alt="" class="size-full object-cover" />
+            <canvas {...slider.canvas()} class="absolute inset-0 size-full!"></canvas>
+        </div>
+        <button {...slider.nextTrigger()} class={button}>
+            <Icon
+                name="chevron-right"
+                class="size-4 transition-transform group-hover:translate-x-0.5 group-focus-visible:translate-x-0.5"
+            />
+        </button>
+    </div>
+
+    {/* the filter melts the dots together when they touch */}
+    <svg height="0" width="0" class="absolute">
+        <filter id="gooey">
+            <feGaussianBlur in="SourceGraphic" stdDeviation="5" result="blur" />
+            <feColorMatrix
+                in="blur"
+                values="1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  0 0 0 15 -5"
+                result="goo"
+            />
+            <feComposite in="SourceGraphic" in2="goo" operator="atop" />
+        </filter>
+    </svg>
+    <div class="mt-4 flex justify-center">
+        <div {...slider.indicatorGroup()} class="relative flex gap-4 [filter:url(#gooey)]">
+            {slides.map((_, index) => (
+                <button
+                    {...slider.indicator({ index })}
+                    class={`${dot} bg-[#bbb] outline-foreground focus-visible:outline-2 aria-[current=true]:bg-[#2f2f2f]`}
+                />
+            ))}
+            <span
+                class="pointer-events-none absolute top-0 left-0 size-3.5 translate-x-[calc(var(--index)*1.875rem)] rounded-full bg-[#2f2f2f] transition-transform delay-500 duration-1000 ease-out"
+            ></span>
+        </div>
+    </div>
+</div>
+
+<script>
+    import { mountAll } from 'html-primitives';
+    import { WaterSlider } from './water-slider';
+
+    mountAll('waterSlider', ({ props }) => new WaterSlider(props).init());
+</script>

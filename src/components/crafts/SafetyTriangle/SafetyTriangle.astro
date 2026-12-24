@@ -1,0 +1,83 @@
+---
+import Icon from '@/components/ui/Icon/Icon.astro';
+import { SafetyTriangle } from './safety-triangle';
+
+const items: { label: string; submenu?: string[] }[] = [
+    { label: 'Dashboard' },
+    {
+        label: 'Settings',
+        submenu: ['Edit Profile', 'Change Password', 'Privacy Settings', 'Notifications'],
+    },
+    {
+        label: 'Reports',
+        submenu: ['Monthly Reports', 'Annual Reports', 'Custom Reports', 'Export Data'],
+    },
+    { label: 'Logout' },
+];
+const card =
+    'min-w-[100px] rounded-md border border-border bg-background p-1 text-xs shadow-md reading:min-w-[150px] reading:text-sm';
+const button =
+    'flex w-full items-center justify-between gap-2 rounded-sm px-2 py-1 text-left whitespace-nowrap outline-none hover:bg-foreground hover:text-background focus-visible:bg-foreground focus-visible:text-background aria-expanded:bg-foreground aria-expanded:text-background';
+const menu = SafetyTriangle.ssr(Astro.locals.collector, {});
+---
+
+<div class="group">
+    <ul {...menu.root()} class={`relative mb-6 max-reading:right-12 ${card}`}>
+        {items.map(({ label, submenu }) =>
+            submenu ? (
+                <li {...menu.item({ value: label })}>
+                    <button {...menu.trigger({ value: label })} class={button}>
+                        {label}
+                        <Icon name="chevron-right" class="-mr-1 size-3.5" />
+                    </button>
+                    {/* as a part of the item it keeps the mouse on it, over the items below */}
+                    <svg
+                        {...menu.area({ value: label })}
+                        aria-hidden="true"
+                        class="pointer-events-none absolute inset-0 z-1 size-full overflow-visible fill-transparent group-has-checked:fill-red-600/25"
+                    >
+                        <path class="pointer-events-auto" />
+                    </svg>
+                    <ul
+                        {...menu.submenu({ value: label })}
+                        class={`absolute -top-px left-[calc(100%-0.25rem)] z-2 ${card}`}
+                    >
+                        {submenu.map(item => (
+                            <li>
+                                <button type="button" class={button}>
+                                    {item}
+                                </button>
+                            </li>
+                        ))}
+                    </ul>
+                </li>
+            ) : (
+                <li>
+                    <button type="button" class={button}>
+                        {label}
+                    </button>
+                </li>
+            )
+        )}
+    </ul>
+    <div class="absolute inset-x-0 bottom-0 flex justify-center p-4 text-xs reading:text-sm">
+        <label class="flex cursor-pointer items-center gap-2 not-pointer-fine:hidden">
+            <input
+                type="checkbox"
+                role="switch"
+                class="relative h-[21px] w-[38px] cursor-pointer appearance-none rounded-full bg-border ring-foreground ring-offset-2 transition-colors outline-none before:absolute before:top-[2.5px] before:left-[2.5px] before:size-4 before:rounded-full before:bg-white before:transition-[translate] checked:bg-foreground checked:before:translate-x-[17px] focus-visible:ring-2"
+            />
+            Show safety triangles
+        </label>
+        <span class="text-muted pointer-fine:hidden">
+            Safety triangles don't work on touch screens.
+        </span>
+    </div>
+</div>
+
+<script>
+    import { mountAll } from 'html-primitives';
+    import { SafetyTriangle } from './safety-triangle';
+
+    mountAll('safetyTriangle', ({ props }) => new SafetyTriangle(props).init());
+</script>

@@ -1,0 +1,21 @@
+---
+import { MagneticButton } from './magnetic-button';
+
+const button = MagneticButton.ssr(Astro.locals.collector, {});
+---
+
+{/* `before` is its shadow, `after` the area around it that attracts the mouse as well */}
+<button
+    {...button.root()}
+    type="button"
+    class="relative rounded-full bg-foreground/90 px-8 py-4 text-background ring-foreground transition-[background-color,box-shadow] outline-none before:pointer-events-none before:absolute before:inset-x-0 before:top-1/2 before:h-full before:bg-[radial-gradient(ellipse_at_center,var(--color-foreground),transparent_70%)] before:opacity-70 before:blur-[10px] after:absolute after:-inset-6 after:rounded-2xl hover:bg-foreground focus-visible:bg-foreground focus-visible:ring-3 focus-visible:ring-offset-2"
+>
+    <span {...button.label()} class="relative inline-block"><slot /></span>
+</button>
+
+<script>
+    import { mountAll } from 'html-primitives';
+    import { MagneticButton } from './magnetic-button';
+
+    mountAll('magneticButton', ({ props }) => new MagneticButton(props).init());
+</script>

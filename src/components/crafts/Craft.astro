@@ -1,0 +1,33 @@
+---
+interface Props {
+    title: string;
+    date: Date;
+    /** Where its code is, next to this file. */
+    folder: string;
+}
+
+const { title, date, folder } = Astro.props;
+const id = title.replaceAll(' ', '-').toLowerCase();
+const month = date.toLocaleDateString('en', { month: 'long', year: 'numeric', timeZone: 'UTC' });
+const source = `https://github.com/jramke/joostramke.com/tree/main/src/components/crafts/${folder}`;
+---
+
+<article {id} class="content-grid scroll-mt-10">
+    <h2 class="font-medium">
+        <a
+            href={`#${id}`}
+            class="underline decoration-transparent underline-offset-2 transition-[text-decoration-color] outline-none hover:decoration-current focus-visible:decoration-current"
+            >{title}</a
+        >
+    </h2>
+    <p class="mt-2 text-secondary"><slot name="text" /></p>
+    <div
+        class="breakout relative mt-6 grid aspect-[4/3] place-items-center rounded-md border border-border bg-white"
+    >
+        <slot />
+    </div>
+    <div class="mt-3 flex items-center justify-between gap-4 text-sm text-secondary">
+        <time datetime={date.toISOString().slice(0, 10)}>{month}</time>
+        <a href={source} target="_blank">Source</a>
+    </div>
+</article>

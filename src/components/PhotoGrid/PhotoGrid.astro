@@ -129,7 +129,7 @@ const views = [
     import { PhotoGrid } from './photo-grid';
     import type { View } from './photo-grid.machine';
 
-    const Lightbox = Dialog.withParts({
+    const Lightbox = Dialog.withPartProps({
         // the photo grid hides it, once the photo is back
         content: (props, { api }) =>
             mergeProps({ ...props, hidden: undefined }, { onClick: () => api.setOpen(false) }),

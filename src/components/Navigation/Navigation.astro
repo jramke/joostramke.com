@@ -58,7 +58,7 @@ const navigation = NavigationMenu.ssr(Astro.locals.collector, {
     import { NavigationMenu } from 'html-primitives/navigation-menu';
 
     // it stays over client-side navigations, the server only knows the first page
-    const Navigation = NavigationMenu.withParts({
+    const Navigation = NavigationMenu.withPartProps({
         link(props, { args }) {
             const isCurrent = args.value === location.pathname;
             return {

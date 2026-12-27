@@ -14,14 +14,19 @@ const PUSH = 580;
 const MAX_VELOCITY = 450;
 
 // The panel is in view until its closing animation is over, so `hidden` is set here.
-const NavDialog = Dialog.withParts({
+const NavDialog = Dialog.withPartProps({
     content: props => ({ ...props, hidden: undefined }),
 });
 
 let isOpen = false;
+// elements of our own, which only the callback finds as parts
+let toggleTextEl!: HTMLElement;
+let edge!: SVGPathElement;
 
-const dialog = mount('dialog', 'nav', ({ props, part }) =>
-    new NavDialog({
+const dialog = mount('dialog', 'nav', ({ props, part }) => {
+    toggleTextEl = part('toggleText')!;
+    edge = part<SVGPathElement>('edge')!;
+    return new NavDialog({
         ...props,
         id: props.id,
         initialFocusEl: () => part('content'),
@@ -33,12 +38,12 @@ const dialog = mount('dialog', 'nav', ({ props, part }) =>
             if (open) slideIn();
             else slideOut();
         },
-    }).init()
-)!;
+    }).init();
+})!;
 const panel = dialog.part('content')!;
 const toggleButton = dialog.part('trigger')!;
 const toggleText = new TextMorph({
-    element: document.querySelector<HTMLElement>('[data-nav-toggle-text]')!,
+    element: toggleTextEl,
 });
 toggleText.update('menu');
 
@@ -47,7 +52,6 @@ toggleText.update('menu');
 const x = motionValue(100);
 /** How far the edge is ahead of the panel, -1 to 1: it bends with the speed. */
 const bend = springValue<number>(0, { stiffness: 500, damping: 42 });
-const edge = document.querySelector<SVGPathElement>('[data-nav-edge]')!;
 const drawEdge = (amount: number) => {
     const middle = 0.5 - amount * 0.667;
     edge.setAttribute('d', `M 1 0 L 0.5 0 C ${middle} 0.25 ${middle} 0.75 0.5 1 L 1 1 Z`);

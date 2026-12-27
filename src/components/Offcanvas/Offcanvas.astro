@@ -6,7 +6,7 @@ import { offcanvasPages, pages, socialPages } from '@/lib/site';
 const dialog = Dialog.ssr(
     Astro.locals.collector,
     { id: 'nav', 'aria-label': 'Navigation' },
-    { autoMount: false }
+    { autoMount: false, extraParts: ['toggleText', 'edge'] }
 );
 ---
 
@@ -23,7 +23,7 @@ const dialog = Dialog.ssr(
     >
         {/* the wider one of its two texts keeps the room */}
         <span data-text="menu" class="weight-grow weight-grow-end transition-[font-weight]">
-            <span data-nav-toggle-text>menu</span>
+            <span {...dialog.part('toggleText')}>menu</span>
         </span>
     </button>
 </div>
@@ -37,7 +37,7 @@ const dialog = Dialog.ssr(
 <svg height="0" width="0" class="absolute">
     <defs>
         <clipPath id="offcanvas-mask" clipPathUnits="objectBoundingBox">
-            <path data-nav-edge></path>
+            <path {...dialog.part('edge')}></path>
         </clipPath>
     </defs>
 </svg>
